@@ -289,7 +289,6 @@ export function SiteMap({
             {showLabels && (() => {
               const offset = VENUE_LABEL_OFFSETS[v.id] ?? { x: 0, y: 7 };
               const labelWidth = Math.max(9.4, Math.min(12.2, 4.2 + v.name.length * 0.34));
-              const labelX = offset.x - labelWidth / 2;
               const labelY = offset.y;
               return (
                 <g>
