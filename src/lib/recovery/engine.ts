@@ -79,7 +79,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
           events = events.map((e) => e.id === event.id ? { ...e, status: "cancelled" } : e);
           changes.push({ sequence: changes.length + 1, disruptionId: disruption.id, eventId: event.id, action: "cancelled", fromVenueId: venue.id, fromStartMin: event.startMin, reason: options.length ? "Relocation would exceed the available budget." : "No venue/time slot satisfies capacity, operating hours, setup/teardown, and staff-conflict constraints.", costDelta: 0 });
         } else {
-          const moved = { ...event, venueId: choice.venue.id, startMin: choice.event.startMin, volunteerIds: choice.event.volunteerIds, status: "moved" as const };
+          const moved = { ...event, venueId: choice.venue.id, startMin: choice.event.startMin, volunteerIds: choice.event.volunteerIds, relocationSpend: (event.relocationSpend ?? 0) + event.relocationCost, status: "moved" as const };
           events = events.map((e) => e.id === event.id ? moved : e);
           const timeNote = choice.event.startMin === event.startMin ? "same time" : `rescheduled to minute ${choice.event.startMin}`;
           changes.push({ sequence: changes.length + 1, disruptionId: disruption.id, eventId: event.id, action: "moved", fromVenueId: venue.id, toVenueId: choice.venue.id, fromStartMin: event.startMin, toStartMin: choice.event.startMin, reason: `Moved to ${choice.venue.name} (${timeNote}); capacity, hours and staff checks passed.`, costDelta: event.relocationCost });
@@ -97,9 +97,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
   const activeSpend = () => {
     const activeIds = new Set(events.filter((e) => e.status !== "cancelled").map((e) => e.id));
     const base = events.filter((e) => e.status !== "cancelled").reduce((sum, e) => sum + e.baseCost, 0);
-    const relocation = changes
-      .filter((change) => change.action === "moved" && change.eventId && activeIds.has(change.eventId))
-      .reduce((sum, change) => sum + Math.max(0, change.costDelta), 0);
+    const relocation = events.filter((event) => activeIds.has(event.id)).reduce((sum, event) => sum + (event.relocationSpend ?? 0), 0);
     return base + relocation;
   };
 
