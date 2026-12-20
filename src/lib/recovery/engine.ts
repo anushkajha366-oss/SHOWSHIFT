@@ -9,7 +9,8 @@ function fits(event: RecoveryEvent, venue: RecoveryVenue, placed: RecoveryEvent[
   if (w.from < venue.openMin || w.to > venue.closeMin) return false;
   if (placed.some((other) => other.venueId === venue.id && other.day === event.day && overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to))) return false;
   const staff = new Set(event.staffIds);
-  return !placed.some((other) => other.day === event.day && overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to) && other.staffIds.some((id) => staff.has(id)));
+  const volunteers = new Set(event.volunteerIds ?? []);
+  return !placed.some((other) => other.day === event.day && overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to) && (other.staffIds.some((id) => staff.has(id)) || (other.volunteerIds ?? []).some((id) => volunteers.has(id))));
 }
 
 /** Applies disruptions in explicit order, never mutates completed events, and only moves to a fully feasible venue. */
