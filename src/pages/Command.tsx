@@ -78,6 +78,20 @@ export default function CommandPage() {
                 </dl>
               </div>
               <div className="hazard h-3 border-t-[3px] border-ink" aria-hidden />
+              <Link
+                to="/command#incident-desk"
+                className="group flex min-h-36 flex-col justify-between border-t-[3px] border-chalk bg-ink p-5 text-chalk transition-colors hover:bg-ink-2 focus-visible:outline focus-visible:outline-4 focus-visible:outline-volt"
+                aria-label="Jump to the Incident Desk to register or resolve venue incidents"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="label-mono text-volt">INCIDENT RESPONSE · LIVE</span>
+                  <span className="font-display text-3xl text-signal transition-transform group-hover:translate-x-1">↗</span>
+                </div>
+                <div>
+                  <div className="font-display text-4xl leading-none">OPEN INCIDENT DESK</div>
+                  <p className="label-mono mt-2 text-[0.62rem] text-chalk/60">REGISTER CLOSURES · REVIEW IMPACT · RESOLVE INCIDENTS</p>
+                </div>
+              </Link>
             </div>
           </div>
           <Marquee className="relative border-t-[3px] border-chalk bg-chalk py-2 text-ink">
