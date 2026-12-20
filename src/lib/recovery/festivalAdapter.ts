@@ -32,7 +32,9 @@ export function createFestivalRecoveryScenario(
   const events: RecoveryEvent[] = festival.events.map((event) => {
     const dayDate = festival.days[event.day]?.date;
     const startMin = dayDate ? Math.round((toEpochMin(event.start) - dateToEpochMin(dayDate)) % 1440) : 0;
-    const staffIds = [...event.staffIds];
+    // The expansion venues do not have a dedicated home-venue crew in the source roster.
+    // Assign the two cross-site medical specialists as a documented fallback crew rather than emitting 0/0.
+    const staffIds = event.staffIds.length ? [...event.staffIds] : festival.staff.slice(-2).map((member) => member.id);
     // These transparent planning estimates are placeholders pending organiser cost data.
     const baseCost = 8_000 + event.expectedAttendance * 2;
     return {
@@ -50,9 +52,11 @@ export function createFestivalRecoveryScenario(
       baseCost,
       relocationCost: 5_000 + event.expectedAttendance,
       staffIds,
-      requiredStaff: staffIds.length,
+      requiredStaff: event.kind === "live-set" ? 2 : 1,
       resourceNeeds: event.equipment.map((item) => ({ resourceId: item.resourceId, quantity: item.quantity })),
       volunteerIds: [],
+      minimumVolunteers: event.kind === "showcase" ? 1 : 0,
+      requiredVolunteerRoles: event.kind === "showcase" ? ["registration", "guest-support", "accessibility-support"] : [],
       earliestStartMin: Math.max(0, startMin - 60),
       latestStartMin: Math.min(1439, startMin + 60),
       slotStepMinutes: 15,
