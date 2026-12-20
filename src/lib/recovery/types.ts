@@ -30,17 +30,32 @@ export interface RecoveryEvent {
   relocationCost: number;
   staffIds: string[];
   requiredStaff: number;
+  resourceNeeds?: Array<{ resourceId: string; quantity: number }>;
+  volunteerIds?: string[];
   /** Optional allowed start-time window for deterministic rescheduling. */
   earliestStartMin?: number;
   latestStartMin?: number;
   slotStepMinutes?: number;
   status: RecoveryEventStatus;
 }
+export interface RecoveryVolunteer {
+  id: string;
+  roles: string[];
+  shiftStartMin: number;
+  shiftEndMin: number;
+  day: number;
+}
+export interface RecoveryResource {
+  id: string;
+  quantity: number;
+}
 export interface RecoveryScenario {
   budget: number;
   venues: RecoveryVenue[];
   events: RecoveryEvent[];
   disruptions: Disruption[];
+  volunteers?: RecoveryVolunteer[];
+  resources?: RecoveryResource[];
 }
 export interface RecoveryChange {
   sequence: number;
