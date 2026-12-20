@@ -49,6 +49,7 @@ export function OfficialScenarioWorkbench() {
           <Mini label="CANCELLED" value={String(result.cancelledEventIds.length)} />
         </div>
         <p className={`mt-2 label-mono ${result.feasible ? "text-volt" : "text-signal"}`}>{result.feasible ? "ALL CHECKS PASS" : `${result.issues.length} CONSTRAINT ISSUE(S)`}</p>
+        {!result.feasible && <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-signal/90">{result.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}
       </article>)}
     </div>
     <div className="border-t-[3px] border-chalk p-4 sm:p-6">
