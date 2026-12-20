@@ -2,11 +2,28 @@
 
 **WHEN PLANS BREAK. WE REBUILD.**
 
-SHOWSHIFT is a festival operations and disruption-recovery planner for a fictional three-day college festival. It combines an interactive 3D festival site, an operational command centre, incident management, and a deterministic recovery engine.
+SHOWSHIFT is a festival operations and disruption-recovery planner built for the Klymb AI Hackathon 2026 crisis-management challenge. It combines an interactive 3D festival site, an operational command centre, incident management, and a deterministic recovery engine.
+
+<https://showshift.vercel.app/>
+
+**Live demo:** [showshift.vercel.app](https://showshift.vercel.app/)  
+**Source code:** [anushkajha366-oss/SHOWSHIFT](https://github.com/anushkajha366-oss/SHOWSHIFT)  
+**AI assistance log:** [PROMPTS.md](./PROMPTS.md)
+
+## Product walkthrough
+
+1. Open the live demo and explore the festival landing page.
+2. Select **Enter Command Centre** to open the operations workspace.
+3. Explore the programme, site map, activity, resource view, and incident desk.
+4. Open **Official Scenario Replay** to inspect the cumulative disruption stages and compare schedule, budget, resource, and change-log outcomes.
+5. Use **Live Recovery** and the incident desk to register venue incidents and inspect proposed recovery decisions.
+
+The official replay and live incident workflow are separate scenarios. Their budgets and outputs should not be treated as one continuous run.
 
 ## Challenge scenario
 
 The demonstration dataset models:
+
 - 5,000 festival attendees (festival-wide scenario scale)
 - 50 synthetic volunteers with role, day, and shift availability
 - 10 venues with capacities and operating windows
@@ -29,26 +46,50 @@ The 5,000 figure is the overall festival scale; event-level attendance is modell
 ## Official disruption replay
 
 The built-in ordered replay applies:
+
 - Speaker cancellation
 - Rose Terrace closure
 - Cobalt Dome closure
 - Sponsor withdrawal of INR 1,50,000, reducing the budget from INR 5,00,000 to INR 3,50,000
 
-The current deterministic replay has been tested with a final planned spend of INR 3,42,500 and INR 7,500 remaining, with zero final constraint violations. Results are derived from the included demonstration dataset and illustrative cost assumptions; they are not organiser-provided operational prices or a guarantee of outcomes on unseen cases.
+The tested deterministic replay snapshot reports:
+
+| Metric | Result |
+|---|---:|
+| Starting budget | INR 5,00,000 |
+| Revised budget after sponsor withdrawal | INR 3,50,000 |
+| Final planned spend | INR 3,42,500 |
+| Remaining budget | INR 7,500 |
+| Final constraint issues | 0 |
+| Events moved | 2 |
+| Events cancelled | 11 |
+| Unassigned volunteers | 34 |
+
+These results are derived from the included demonstration dataset and illustrative cost assumptions. They are not organiser-provided operational prices or a guarantee of outcomes on unseen cases.
 
 ## Technology
 
-- React 19, TypeScript, Vite
+- React 19 and TypeScript
+- Vite
 - Tailwind CSS
-- Three.js, React Three Fiber, Drei
+- Three.js, React Three Fiber, and Drei
 - React Router
 
 ## Run locally
 
-Requirements: Node.js and npm.
+**Requirements:** Node.js and npm.
+
+Clone the repository and install dependencies:
 
 ```bash
+git clone https://github.com/anushkajha366-oss/SHOWSHIFT.git
+cd SHOWSHIFT
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
@@ -82,8 +123,10 @@ The festival is fictional. Costs used by the recovery planner are illustrative m
 
 See [PROMPTS.md](./PROMPTS.md) for a consolidated record of AI-assisted planning, implementation, debugging, and validation. The log describes prompt objectives and iteration themes; it is not presented as a verbatim export of every chat.
 
-## Repository
+## Repository and deployment
 
-Source code: https://github.com/anushkajha366-oss/SHOWSHIFT
+- **Live application:** [https://showshift.vercel.app/](https://showshift.vercel.app/)
+- **Public source repository:** [https://github.com/anushkajha366-oss/SHOWSHIFT](https://github.com/anushkajha366-oss/SHOWSHIFT)
+- **AI assistance and iteration log:** [PROMPTS.md](./PROMPTS.md)
 
-For judging, use the live deployment URL supplied with the hackathon submission and verify that it corresponds to the submitted commit.
+The live application is deployed from the repository's `main` branch. For judging, use the live URL above and the public repository to inspect the running product and its source.
