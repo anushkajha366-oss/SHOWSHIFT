@@ -9,6 +9,20 @@ const BASE_W = 56;
 const BASE_H = 48;
 const CENTER = { x: 0, z: 0 };
 
+// Deliberately staggered callout positions keep all ten venue labels legible.
+const VENUE_LABEL_OFFSETS: Record<string, { x: number; y: number }> = {
+  "ven-foundry": { x: 0, y: -8.5 },
+  "ven-cobalt": { x: -7.2, y: -6.8 },
+  "ven-warehouse": { x: 7.2, y: -6.8 },
+  "ven-terrace": { x: -7.5, y: 7.5 },
+  "ven-bigtop": { x: 0, y: 9 },
+  "ven-signal": { x: 7.5, y: 7.2 },
+  "ven-pulse": { x: -6.8, y: -7.5 },
+  "ven-arcade": { x: 6.8, y: -7.5 },
+  "ven-garden": { x: -7.2, y: 8 },
+  "ven-lab": { x: 7.2, y: 8 },
+};
+
 function VenueShape({ venue }: { venue: Venue }) {
   const c = VENUE_TYPE_META[venue.type].color;
   const ink = PALETTE.ink;
@@ -272,21 +286,24 @@ export function SiteMap({
               <VenueShape venue={v} />
             </g>
 
-            {showLabels && (
-              <g transform="translate(0 6.8)">
-                <rect x={-4.6} y={-0.2} width={9.2} height={2.5} fill={v.status === "closed" ? PALETTE.signal : sel ? PALETTE.volt : PALETTE.chalk} />
-                <rect x={-4.6} y={-0.2} width={1.9} height={2.5} fill={meta.color} />
-                <text x={-3.65} y={1.55} fontSize={1.15} textAnchor="middle" fill={meta.onColor} style={{ fontFamily: "var(--font-display)" }}>
-                  {v.code}
-                </text>
-                <text x={-2.3} y={1.1} fontSize={1.1} fill={PALETTE.ink} style={{ fontFamily: "var(--font-display)", textTransform: "uppercase", letterSpacing: "0.02em" }}>
-                  {v.name}
-                </text>
-                <text x={-2.3} y={2.0} fontSize={0.62} fill={PALETTE.ink} opacity={0.7} style={{ fontFamily: "var(--font-mono)" }}>
-                  {v.status === "closed" ? "CLOSED · INCIDENT" : `CAP ${v.capacity.toLocaleString("en-GB")}`}
-                </text>
-              </g>
-            )}
+            {showLabels && (() => {
+              const offset = VENUE_LABEL_OFFSETS[v.id] ?? { x: 0, y: 7 };
+              const labelWidth = Math.max(9.4, Math.min(12.2, 4.2 + v.name.length * 0.34));
+              const labelX = offset.x - labelWidth / 2;
+              const labelY = offset.y;
+              return (
+                <g>
+                  <path d={`M0 0 L${offset.x} ${labelY + 1.2}`} fill="none" stroke={PALETTE.chalk} strokeWidth={0.12} strokeDasharray="0.35 0.3" opacity={0.8} />
+                  <g transform={`translate(${offset.x} ${labelY})`}>
+                    <rect x={-labelWidth / 2} y={0} width={labelWidth} height={2.8} fill={v.status === "closed" ? PALETTE.signal : sel ? PALETTE.volt : PALETTE.chalk} stroke={PALETTE.ink} strokeWidth={0.12} />
+                    <rect x={-labelWidth / 2} y={0} width={1.7} height={2.8} fill={meta.color} />
+                    <text x={-labelWidth / 2 + 0.85} y={1.8} fontSize={1.0} textAnchor="middle" fill={meta.onColor} style={{ fontFamily: "var(--font-display)" }}>{v.code}</text>
+                    <text x={-labelWidth / 2 + 2.05} y={1.15} fontSize={0.88} fill={PALETTE.ink} style={{ fontFamily: "var(--font-display)", textTransform: "uppercase", letterSpacing: "0.01em" }}>{v.name}</text>
+                    <text x={-labelWidth / 2 + 2.05} y={2.2} fontSize={0.56} fill={PALETTE.ink} opacity={0.75} style={{ fontFamily: "var(--font-mono)" }}>{v.status === "closed" ? "CLOSED · INCIDENT" : `CAP ${v.capacity.toLocaleString("en-GB")}`}</text>
+                  </g>
+                </g>
+              );
+            })()}
 
             {/* event markers */}
             {evs.map((e, i) => {
