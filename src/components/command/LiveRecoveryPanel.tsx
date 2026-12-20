@@ -16,9 +16,9 @@ export function LiveRecoveryPanel() {
   const affected = result.events.filter((event) => event.status === "moved" || event.status === "cancelled");
 
   return (
-    <section className="border-[3px] border-chalk bg-ink">
+    <section id="live-recovery" className="scroll-mt-6 border-[3px] border-chalk bg-ink">
       <header className="border-b-[3px] border-ink bg-cobalt p-4 text-chalk sm:p-6">
-        <div className="label-mono">03 / LIVE OPERATIONS · FESTIVAL-WIDE RECOVERY</div>
+        <div className="label-mono">03 / LIVE OPERATIONS · OPERATOR INCIDENT RECOVERY</div>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <h2 className="font-display text-5xl leading-[0.85] sm:text-6xl">Rebuild the festival.</h2>
           <span className="label-mono border-2 border-chalk px-2 py-1">{active.length} ACTIVE INCIDENTS</span>
@@ -33,15 +33,15 @@ export function LiveRecoveryPanel() {
             <p className="mt-2 text-sm text-chalk/65">{active.length === 0 ? "Register a venue closure in Incident Desk to generate a live festival recovery proposal." : `${affected.length} event changes proposed across ${active.length} active incident(s).`}</p>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <Metric label={active.length === 0 ? "BASELINE ESTIMATED SPEND" : "PROPOSED SPEND"} value={money(result.spend)} />
-            <Metric label={active.length === 0 ? "BASELINE BUDGET REMAINING" : "REVISED BUDGET REMAINING"} value={money(result.remaining)} />
+            <Metric label={active.length === 0 ? "LIVE BASELINE SPEND · ₹5L" : "PROPOSED SPEND"} value={money(result.spend)} />
+            <Metric label={active.length === 0 ? "LIVE BASELINE REMAINING" : "REVISED BUDGET REMAINING"} value={money(result.remaining)} />
             <Metric label="MOVED EVENTS" value={String(result.events.filter((event) => event.status === "moved").length)} />
             <Metric label="CANCELLED EVENTS" value={String(result.cancelledEventIds.length)} />
           </div>
           <div className="border-l-4 border-volt bg-volt/10 p-3 text-xs text-chalk/70">
             {active.length === 0
-              ? "Starting budget: ₹5,00,000. The 30% sponsor-withdrawal demo reduces this to ₹3,50,000 only when that disruption is applied. Current event costs are transparent planning estimates, not organiser-supplied actuals."
-              : "Starting budget: ₹5,00,000. Apply the sponsor-withdrawal disruption to reduce the available budget by 30% to ₹3,50,000. Current event costs are transparent planning estimates, not organiser-supplied actuals."}
+              ? "This live Incident Desk scenario starts from ₹5,00,000. The separate official four-update replay below applies the sponsor withdrawal and reduces its budget to ₹3,50,000. These are two distinct scenarios; do not compare their spend figures as the same run. Costs are illustrative planning estimates, not organiser-supplied actuals."
+              : "This live Incident Desk scenario starts from ₹5,00,000. The separate official four-update replay below applies the sponsor withdrawal and reduces its budget to ₹3,50,000. These are two distinct scenarios; do not compare their spend figures as the same run. Costs are illustrative planning estimates, not organiser-supplied actuals."}
           </div>
         </div>
         <div>
