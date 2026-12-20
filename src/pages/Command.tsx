@@ -131,8 +131,14 @@ export default function CommandPage() {
         </section>
 
         <div className="space-y-10 p-4 sm:p-8 lg:p-10">
+          <nav aria-label="Command centre sections" className="sticky top-14 z-30 -mx-4 border-y-[3px] border-chalk bg-ink px-4 py-2 sm:-mx-8 sm:px-8 lg:top-0 lg:-mx-10 lg:px-10">
+            <div className="label-mono mb-1 text-chalk/45">COMMAND CENTRE INDEX · JUMP TO A WORKSPACE</div>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {[["overview","01 OVERVIEW"],["programme","02 PROGRAMME"],["site","03 SITE MAP"],["resources","04 RESOURCES"],["live-recovery","05 LIVE RECOVERY"],["official-replay","06 OFFICIAL REPLAY"],["incident-desk","07 INCIDENT DESK"]].map(([id,label]) => <a key={id} href={`#${id}`} className="shrink-0 border border-chalk/35 px-3 py-2 label-mono text-[0.62rem] text-chalk transition-colors hover:border-volt hover:bg-volt hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-volt">{label}</a>)}
+            </div>
+          </nav>
           {/* ───────────── KPI WALL ───────────── */}
-          <section aria-label="Festival totals">
+          <section id="overview" aria-label="Festival totals" className="scroll-mt-24">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatBlock
                 index="A"
@@ -178,14 +184,14 @@ export default function CommandPage() {
             <dl className="mt-4 grid grid-cols-2 border-[3px] border-chalk sm:grid-cols-4">
               <Mini k="Specialist crew" v={formatNumber(stats.staff)} />
               <Mini k="Volunteers" v={formatNumber(stats.volunteers)} sub="SHIFT ROSTER" />
-              <Mini k="Expected attendance" v={formatNumber(stats.expectedAttendance)} sub="ACROSS ALL SETS" />
+              <Mini k="Festival attendees" v="5,000" sub="UNIQUE PEOPLE · CHALLENGE BRIEF" />\n              <Mini k="Cumulative event attendance" v={formatNumber(stats.expectedAttendance)} sub="SUM OF EXPECTED VISITS ACROSS ALL SETS · NOT UNIQUE PEOPLE" />
               <Mini k="Site capacity" v={formatNumber(stats.totalCapacity)} sub="ALL VENUES" />
               <Mini k="Programme" v={`${stats.scheduledHours}H`} sub="SCHEDULED ON STAGE" />
             </dl>
           </section>
 
           {/* ───────────── SCHEDULE + AVAILABILITY ───────────── */}
-          <section className="grid gap-8 xl:grid-cols-12">
+          <section id="programme" className="scroll-mt-24 grid gap-8 xl:grid-cols-12">
             <div className="xl:col-span-7">
               <SectionHeading index="02" title="Upcoming schedule" note="FROM FESTIVAL CLOCK" />
               <ScheduleList festival={festival} />
@@ -197,7 +203,7 @@ export default function CommandPage() {
           </section>
 
           {/* ───────────── SITE PEEK ───────────── */}
-          <section className="grid border-[3px] border-chalk lg:grid-cols-[1.4fr_1fr]">
+          <section id="site" className="scroll-mt-24 grid border-[3px] border-chalk lg:grid-cols-[1.4fr_1fr]">
             <div className="relative min-h-[18rem] bg-ink-2">
               <SiteMap festival={festival} interactive={false} className="absolute inset-0 h-full w-full" />
               <div className="label-mono absolute left-3 top-3 bg-ink px-2 py-1 text-[0.62rem]">SITE PLAN · LIVE FROM DATASET</div>
