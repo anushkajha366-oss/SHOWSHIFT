@@ -44,6 +44,11 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
   const changes: RecoveryChange[] = [];
   const issues: string[] = [];
   const ordered = [...scenario.disruptions].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+  const releaseRelocationEstimate = (event: RecoveryEvent, disruptionId: string) => {
+    const amount = event.relocationSpend ?? 0;
+    if (amount <= 0) return;
+    changes.push({ sequence: changes.length + 1, disruptionId, eventId: event.id, action: "cost-released", reason: `Released ₹${amount.toLocaleString("en-IN")} of provisional relocation estimates because ${event.id} is cancelled before the revised plan is approved. No relocation cost is treated as committed in this planning simulation.`, costDelta: -amount });
+  };
 
   for (const disruption of ordered) {
     if (disruption.type === "sponsor-withdrawn") {
@@ -78,6 +83,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
         if (!choice) {
           events = events.map((e) => e.id === event.id ? { ...e, status: "cancelled" } : e);
           changes.push({ sequence: changes.length + 1, disruptionId: disruption.id, eventId: event.id, action: "cancelled", fromVenueId: venue.id, fromStartMin: event.startMin, reason: options.length ? "A feasible open replacement was found, but relocation would exceed the available budget." : "No open venue/time slot satisfies capacity, operating hours, setup/teardown, specialist staffing, volunteer coverage, equipment and conflict constraints. Closed venues are excluded before allocation.", costDelta: 0 });
+          releaseRelocationEstimate(event, disruption.id);
         } else {
           const moved = { ...event, venueId: choice.venue.id, startMin: choice.event.startMin, volunteerIds: choice.event.volunteerIds, relocationSpend: (event.relocationSpend ?? 0) + event.relocationCost, status: "moved" as const };
           events = events.map((e) => e.id === event.id ? moved : e);
@@ -91,6 +97,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
     for (const event of impacted) {
       events = events.map((e) => e.id === event.id ? { ...e, status: "cancelled" } : e);
       changes.push({ sequence: changes.length + 1, disruptionId: disruption.id, eventId: event.id, action: "cancelled", fromVenueId: event.venueId, reason: disruption.reason || "Artist unavailable.", costDelta: 0 });
+      releaseRelocationEstimate(event, disruption.id);
     }
   }
 
@@ -119,6 +126,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
       reason: "Cancelled as a last-resort budget adjustment; completed events were protected and lower-priority upcoming events were considered first.",
       costDelta: 0,
     });
+    releaseRelocationEstimate(candidate, "budget-recovery");
   }
 
   const active = events.filter((e) => e.status !== "cancelled");
