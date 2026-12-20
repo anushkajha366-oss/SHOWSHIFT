@@ -15,12 +15,12 @@ const FestivalScene = lazy(() => import("@/components/festival/scene/FestivalSce
 
 type Mode = "3d" | "2d";
 
-function SceneLoading() {
+function SceneLoading({ venueCount, pathCount, eventCount }: { venueCount: number; pathCount: number; eventCount: number }) {
   return (
     <div className="absolute inset-0 grid place-items-center bg-ink">
       <div className="text-center">
         <div className="font-display text-6xl text-volt animate-blink">LOADING SITE</div>
-        <div className="label-mono mt-2 text-chalk/60">BUILDING 6 VENUES · 12 PATHS · 24 MARKERS</div>
+        <div className="label-mono mt-2 text-chalk/60">BUILDING {venueCount} VENUES · {pathCount} PATHS · {eventCount} EVENTS</div>
       </div>
     </div>
   );
@@ -94,7 +94,7 @@ export default function FestivalPage() {
         {/* viewport */}
         <div className="relative min-h-0 flex-1 overflow-hidden bg-ink">
           {effectiveMode === "3d" ? (
-            <Suspense fallback={<SceneLoading />}>
+            <Suspense fallback={<SceneLoading venueCount={festival.venues.length} pathCount={festival.site.paths.length} eventCount={festival.events.length} />}>
               <FestivalScene
                 className="absolute inset-0"
                 festival={festival}
