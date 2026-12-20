@@ -18,10 +18,10 @@ export function RecoveryWorkbench() {
   const cancellationExplanation = room220Closed
     ? "Replacement Room B was excluded because it is closed. Replacement Room A was rejected because 120 seats cannot accommodate 200 attendees."
     : !staffAvailable
-      ? "Replacement Room B has enough capacity and is open, but the two-person specialist staffing requirement cannot be met. Replacement Room A is also too small."
-      : relocationCost + 40000 > 350000
-        ? "Replacement Room B meets capacity and staffing, but the illustrative relocation cost plus the event base cost exceeds the available budget."
-        : "No eligible replacement met the hard constraints. Review capacity, staffing, operating hours and budget.";
+      ? "Replacement Room B is open and has 220 seats, but only 0 of the 2 required specialist staff are available. Replacement Room A is also below the 200-person capacity requirement."
+      : event && event.baseCost + relocationCost > result.budget
+        ? `Replacement Room B meets capacity and staffing, but the estimated total is ₹${(event.baseCost + relocationCost).toLocaleString("en-IN")} (₹${event.baseCost.toLocaleString("en-IN")} base + ₹${relocationCost.toLocaleString("en-IN")} relocation), exceeding the ₹${result.budget.toLocaleString("en-IN")} budget.`
+        : "No eligible replacement met all hard constraints. Review venue availability, capacity, operating hours, staffing and budget.";
 
   return (
     <section className="border-[3px] border-chalk bg-ink">
@@ -55,7 +55,7 @@ export function RecoveryWorkbench() {
         <div className="space-y-4 p-4 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <div className="label-mono text-chalk/55">ENGINE DECISION</div>
-            <span className={`label-mono border-2 px-2 py-1 ${result.feasible ? "border-volt text-volt" : "border-signal text-signal"}`}>{result.feasible ? "CONSTRAINTS PASS" : "NEEDS REVIEW"}</span>
+            <span className={`label-mono border-2 px-2 py-1 ${result.feasible ? "border-volt text-volt" : "border-signal text-signal"}`}>{result.feasible ? "NO CONSTRAINT VIOLATIONS" : "NEEDS REVIEW"}</span>
           </div>
           <div className="border-2 border-chalk/25 p-4">
             <div className="label-mono text-chalk/45">WORKSHOP STATUS</div>
