@@ -134,7 +134,7 @@ export default function CommandPage() {
           <nav aria-label="Command centre sections" className="sticky top-14 z-30 -mx-4 border-y-[3px] border-chalk bg-ink px-4 py-2 sm:-mx-8 sm:px-8 lg:top-0 lg:-mx-10 lg:px-10">
             <div className="label-mono mb-1 text-chalk/45">COMMAND CENTRE INDEX · JUMP TO A WORKSPACE</div>
             <div className="flex gap-2 overflow-x-auto pb-1">
-              {[["overview","01 OVERVIEW"],["programme","02 PROGRAMME"],["site","03 SITE MAP"],["resources","04 RESOURCES"],["live-recovery","05 LIVE RECOVERY"],["official-replay","06 OFFICIAL REPLAY"],["incident-desk","07 INCIDENT DESK"]].map(([id,label]) => <a key={id} href={`#${id}`} className="shrink-0 border border-chalk/35 px-3 py-2 label-mono text-[0.62rem] text-chalk transition-colors hover:border-volt hover:bg-volt hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-volt">{label}</a>)}
+              {[["overview","01 OVERVIEW"],["programme","02 PROGRAMME"],["site","03 SITE MAP"],["activity","04 ACTIVITY"],["resources","05 RESOURCES"],["live-recovery","06 LIVE RECOVERY"],["official-replay","07 OFFICIAL REPLAY"],["incident-desk","08 INCIDENT DESK"]].map(([id,label]) => <a key={id} href={`#${id}`} className="shrink-0 border border-chalk/35 px-3 py-2 label-mono text-[0.62rem] text-chalk transition-colors hover:border-volt hover:bg-volt hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-volt">{label}</a>)}
             </div>
           </nav>
           {/* ───────────── KPI WALL ───────────── */}
