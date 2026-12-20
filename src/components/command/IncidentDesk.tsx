@@ -28,7 +28,6 @@ export function IncidentDesk() {
   const [error, setError] = useState("");
   const active = incidents.filter((incident) => incident.status === "active");
   const closedIds = useMemo(() => new Set(festival.venues.filter((venue) => venue.status === "closed").map((venue) => venue.id)), [festival]);
-  const available = festival.venues.filter((venue) => !closedIds.has(venue.id));
   const affectedEvents = (venueIds: string[]) => festival.events.filter((event) => venueIds.includes(event.venueId)).length;
 
   const toggleVenue = (id: string) => {

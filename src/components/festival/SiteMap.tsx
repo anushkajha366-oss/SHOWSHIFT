@@ -264,7 +264,8 @@ export function SiteMap({
               }
             }}
           >
-            {venue.status === "closed" && <circle r={7.1} fill="none" stroke={PALETTE.signal} strokeWidth={0.65} strokeDasharray="0.7 0.5" />}\n            {(sel || hov) && (
+            {venue.status === "closed" && <circle r={7.1} fill="none" stroke={PALETTE.signal} strokeWidth={0.65} strokeDasharray="0.7 0.5" />}
+            {(sel || hov) && (
               <circle r={6.4} fill="none" stroke={PALETTE.volt} strokeWidth={0.28} strokeDasharray="0.9 0.6" className="animate-dash-map" />
             )}
             {sel && <circle r={5.6} fill={meta.color} opacity={0.14} />}
@@ -297,7 +298,7 @@ export function SiteMap({
                 <g
                   key={e.id}
                   transform={`translate(${x} -5.4) scale(${hl ? 1.5 : on ? 1 : 0.6})`}
-                  opacity={on && festival.venues.find((v) => v.id === v.id)?.status !== "closed" ? 1 : 0.35}
+                  opacity={on && venue.status !== "closed" ? 1 : 0.35}
                   style={{ cursor: interactive ? "pointer" : "inherit", transition: "transform .2s" }}
                   onClick={(ev) => {
                     if (!interactive) return;
