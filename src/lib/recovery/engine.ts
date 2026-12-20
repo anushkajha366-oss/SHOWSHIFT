@@ -4,7 +4,7 @@ const overlaps = (aStart: number, aEnd: number, bStart: number, bEnd: number) =>
 const windowOf = (e: RecoveryEvent) => ({ from: e.startMin - e.setupMin, to: e.startMin + e.durationMin + e.teardownMin });
 
 function fits(event: RecoveryEvent, venue: RecoveryVenue, placed: RecoveryEvent[]): boolean {
-  if (venue.closed || event.attendance > venue.capacity) return false;
+  if (venue.closed || event.attendance > venue.capacity || event.staffIds.length < event.requiredStaff) return false;
   const w = windowOf(event);
   if (w.from < venue.openMin || w.to > venue.closeMin) return false;
   if (placed.some((other) => other.venueId === venue.id && other.day === event.day && overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to))) return false;
