@@ -32,9 +32,7 @@ export function createFestivalRecoveryScenario(
   const events: RecoveryEvent[] = festival.events.map((event) => {
     const dayDate = festival.days[event.day]?.date;
     const startMin = dayDate ? Math.round((toEpochMin(event.start) - dateToEpochMin(dayDate)) % 1440) : 0;
-    // The expansion venues do not have a dedicated home-venue crew in the source roster.
-    // Assign the two cross-site medical specialists as a documented fallback crew rather than emitting 0/0.
-    const staffIds = event.staffIds.length ? [...event.staffIds] : festival.staff.slice(-4, -2).map((member) => member.id);
+    const staffIds = [...event.staffIds];
     // These transparent planning estimates are placeholders pending organiser cost data.
     const baseCost = 8_000 + event.expectedAttendance * 2;
     return {
@@ -64,6 +62,22 @@ export function createFestivalRecoveryScenario(
       status: event.status === "completed" ? "completed" : "scheduled",
     };
   });
+  // Allocate specialist crew globally by event time. Never reuse a person across overlapping setup/event/teardown windows.
+  const staffBookings = new Map<string, Array<{ day: number; from: number; to: number }>>();
+  for (const event of [...events].sort((a, b) => a.day - b.day || a.startMin - b.startMin)) {
+    const from = event.startMin - event.setupMin;
+    const to = event.startMin + event.durationMin + event.teardownMin;
+    const required = event.requiredStaff;
+    const preferred = event.staffIds;
+    const candidates = [...preferred, ...festival.staff.map((member) => member.id).filter((id) => !preferred.includes(id))];
+    const assigned = candidates.filter((id) => !(staffBookings.get(id) ?? []).some((booking) => booking.day === event.day && from < booking.to && booking.from < to)).slice(0, required);
+    event.staffIds = assigned;
+    for (const id of assigned) {
+      const bookings = staffBookings.get(id) ?? [];
+      bookings.push({ day: event.day, from, to });
+      staffBookings.set(id, bookings);
+    }
+  }
   // Greedily allocate two distinct volunteers per event without overlapping shifts.
   const volunteerBookings = new Map<string, Array<{ day: number; from: number; to: number }>>();
   for (const event of [...events].sort((a, b) => a.day - b.day || a.startMin - b.startMin)) {
