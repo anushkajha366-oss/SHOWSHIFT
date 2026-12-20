@@ -86,7 +86,7 @@ export function OfficialScenarioWorkbench() {
       </div>
       <div className="mt-3 border-2 border-chalk/20 p-3">
         <div className="label-mono text-volt">VOLUNTEER ALLOCATION · UPDATE 0{selectedStage + 1}</div>
-        <p className="mt-1 text-sm text-chalk/75">{assigned} of {scenario.volunteers?.length ?? 50} volunteers are assigned to at least one active event in this snapshot. {unassigned} remain unassigned because the surviving event plan does not require their allocation; the engine does not assign volunteers where no event staffing requirement exists.</p>
+        <p className="mt-1 text-sm text-chalk/75">{assigned} of {scenario.volunteers?.length ?? 50} volunteers are assigned to at least one active event in this snapshot. {unassigned} are not assigned in this snapshot. The engine only allocates volunteers when event minimum staffing, shift availability and no-overlap constraints can be satisfied; an unassigned volunteer is not automatically a constraint failure.</p>
         <div className="mt-2 h-2 overflow-hidden bg-chalk/10"><div className="h-full bg-volt" style={{ width: `${(assigned / (scenario.volunteers?.length || 50)) * 100}%` }} /></div>
       </div>
       <div className="mt-4">
