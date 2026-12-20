@@ -2,10 +2,23 @@ import { useMemo, useState } from "react";
 import { FESTIVAL } from "@/data/festival";
 import { buildRecoveryPlan } from "@/lib/recovery";
 import { createFestivalRecoveryScenario } from "@/lib/recovery/festivalAdapter";
-import type { Disruption } from "@/lib/recovery/types";
+import type { Disruption, RecoveryEvent, RecoveryScenario } from "@/lib/recovery/types";
 
 const money = (value: number) => `₹${Math.round(value).toLocaleString("en-IN")}`;
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+
+function peakResourceUse(events: RecoveryEvent[], scenario: RecoveryScenario) {
+  return (scenario.resources ?? []).map((resource) => {
+    let peak = 0;
+    for (let day = 0; day < 3; day += 1) for (let minute = 0; minute < 1440; minute += 15) {
+      const used = events.filter((event) => event.status !== "cancelled" && event.day === day &&
+        event.startMin - event.setupMin < minute + 15 && minute < event.startMin + event.durationMin + event.teardownMin)
+        .reduce((sum, event) => sum + (event.resourceNeeds ?? []).filter((need) => need.resourceId === resource.id).reduce((n, need) => n + need.quantity, 0), 0);
+      peak = Math.max(peak, used);
+    }
+    return { ...resource, peak, headroom: resource.quantity - peak };
+  });
+}
 
 const sequence: Disruption[] = [
   { id: "demo-speaker-cancel", order: 1, type: "speaker-cancelled", artistId: "art-11", affectedEventIds: ["evt-25"], reason: "Featured speaker unavailable; associated upcoming sessions must be removed." },
@@ -89,7 +102,34 @@ export function OfficialScenarioWorkbench() {
         <p className="mt-1 text-sm text-chalk/75">{assigned} of {scenario.volunteers?.length ?? 50} volunteers are assigned to at least one active event in this snapshot. {unassigned} are not assigned in this snapshot. The engine only allocates volunteers when event minimum staffing, shift availability and no-overlap constraints can be satisfied; an unassigned volunteer is not automatically a constraint failure.</p>
         <div className="mt-2 h-2 overflow-hidden bg-chalk/10"><div className="h-full bg-volt" style={{ width: `${(assigned / (scenario.volunteers?.length || 50)) * 100}%` }} /></div>
       </div>
-      <div className="mt-4">
+      
+      <div className="mt-4 border-2 border-volt/40 p-3">
+        <div className="label-mono text-volt">RECOVERY EFFECTIVENESS · CUMULATIVE STAGE COMPARISON</div>
+        <p className="mt-1 text-xs text-chalk/55">Each row is the cumulative plan after that update. Active events = preserved + moved. These are operational outputs, not additional organiser scoring criteria.</p>
+        <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-xs">
+          <thead className="label-mono text-chalk/45"><tr><th className="p-2">STAGE</th><th className="p-2">ACTIVE</th><th className="p-2">MOVED</th><th className="p-2">CANCELLED</th><th className="p-2">SPEND</th><th className="p-2">REMAINING</th><th className="p-2">Δ ACTIVE</th></tr></thead>
+          <tbody>{stages.map(({ disruption, result: stage }, index) => {
+            const activeCount = stage.events.filter((event) => event.status !== "cancelled").length;
+            const previousActive = index === 0 ? baseline.events.filter((event) => event.status !== "cancelled").length : stages[index - 1].result.events.filter((event) => event.status !== "cancelled").length;
+            return <tr key={disruption.id} className={index === selectedStage ? "bg-volt/10 text-volt" : "border-t border-chalk/10"}>
+              <td className="p-2">UPDATE 0{index + 1}</td><td className="p-2">{activeCount}/30</td><td className="p-2">{stage.events.filter((event) => event.status === "moved").length}</td><td className="p-2">{stage.cancelledEventIds.length}</td><td className="p-2">{money(stage.spend)}</td><td className="p-2">{money(stage.remaining)}</td><td className="p-2">{activeCount - previousActive > 0 ? "+" : ""}{activeCount - previousActive}</td>
+            </tr>;
+          })}</tbody>
+        </table></div>
+      </div>
+      <div className="mt-4 border-2 border-chalk/20 p-3">
+        <div className="label-mono text-volt">RESOURCE PRESSURE · PEAK CONCURRENT DEMAND</div>
+        <p className="mt-1 text-xs text-chalk/55">Peak equipment demand across overlapping setup, performance and teardown windows. This is concurrent demand, not total inventory consumption.</p>
+        <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[560px] text-left text-xs">
+          <thead className="label-mono text-chalk/45"><tr><th className="p-2">RESOURCE</th><th className="p-2">PEAK BEFORE</th><th className="p-2">PEAK NOW</th><th className="p-2">STOCK</th><th className="p-2">HEADROOM</th><th className="p-2">PRESSURE</th></tr></thead>
+          <tbody>{peakResourceUse(baseline.events, scenario).map((before) => {
+            const now = peakResourceUse(result.events, scenario).find((item) => item.id === before.id)!;
+            const tight = now.headroom <= Math.max(1, Math.ceil(now.quantity * 0.1));
+            return <tr key={before.id} className="border-t border-chalk/10"><td className="p-2">{before.id}</td><td className="p-2">{before.peak}</td><td className="p-2">{now.peak}</td><td className="p-2">{now.quantity}</td><td className="p-2">{now.headroom}</td><td className={`p-2 label-mono ${now.headroom < 0 ? "text-signal" : tight ? "text-volt" : "text-chalk/55"}`}>{now.headroom < 0 ? "OVER CAPACITY" : tight ? "TIGHT" : now.peak < before.peak ? "RELEASED" : now.peak > before.peak ? "INCREASED" : "STABLE"}</td></tr>;
+          })}</tbody>
+        </table></div>
+      </div>
+<div className="mt-4">
         <div className="label-mono mb-2 text-chalk/50">ORIGINAL → CURRENT PLAN · EVENT OUTCOME</div>
         <div className="grid gap-2 sm:grid-cols-3">
           <Mini label="PRESERVED IN PLACE" value={String(result.events.filter((event) => { const before = baselineById.get(event.id); return event.status !== "cancelled" && before && event.venueId === before.venueId && event.startMin === before.startMin; }).length)} />
@@ -104,6 +144,7 @@ export function OfficialScenarioWorkbench() {
           <p className="mt-1 text-xs text-chalk/65">{change.reason}</p>
           {change.action === "moved" && <p className="mt-1 label-mono text-volt">PROVISIONAL RELOCATION ESTIMATE · {money(change.costDelta)}</p>}
           {change.action === "cost-released" && <p className="mt-1 label-mono text-signal">UNCOMMITTED ESTIMATE RELEASED · {money(Math.abs(change.costDelta))}</p>}
+          {change.eventId && (() => { const event = result.events.find((item) => item.id === change.eventId); return event ? <p className="mt-1 text-[0.68rem] text-chalk/45">DECISION CONTEXT · Priority {event.priority}/3 · {event.status === "cancelled" ? "Cancelled event cost excluded from active spend." : `Active event estimate: ${money(event.baseCost + (event.relocationSpend ?? 0))}.`} {change.action === "cancelled" ? "Priority is used for last-resort budget cuts; the reason above identifies the recorded constraint or budget trigger." : ""}</p> : null; })()}
         </div>)}
       </div>
       {result.issues.length > 0 && <div className="mt-4 border-2 border-signal/50 p-3"><div className="label-mono text-signal">HARD-CONSTRAINT REVIEW · NOT COUNTED AS FEASIBLE</div><ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-chalk/65">{result.issues.slice(0, 12).map((issue) => <li key={issue}>{issue}</li>)}</ul></div>}
