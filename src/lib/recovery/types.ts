@@ -65,7 +65,7 @@ export interface RecoveryChange {
   sequence: number;
   disruptionId: string;
   eventId?: string;
-  action: "kept" | "moved" | "cancelled" | "budget-revised";
+  action: "kept" | "moved" | "cancelled" | "budget-revised" | "cost-released";
   fromVenueId?: string;
   toVenueId?: string;
   fromStartMin?: number;
