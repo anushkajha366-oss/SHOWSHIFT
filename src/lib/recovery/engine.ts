@@ -66,7 +66,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
         if (!slots.includes(event.startMin)) slots.push(event.startMin);
         slots.sort((a, b) => Math.abs(a - event.startMin) - Math.abs(b - event.startMin) || a - b);
         const options = [...venues.values()]
-          .filter((v) => v.id !== venue.id)
+          .filter((v) => v.id !== venue.id && !v.closed)
           .flatMap((v) => slots.map((startMin) => {
             const candidate = { ...event, startMin };
             candidate.volunteerIds = allocateVolunteers(candidate, placed, scenario.volunteers);
@@ -77,7 +77,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
         const choice = options.find(({ event: candidate }) => event.baseCost + event.relocationCost <= budget);
         if (!choice) {
           events = events.map((e) => e.id === event.id ? { ...e, status: "cancelled" } : e);
-          changes.push({ sequence: changes.length + 1, disruptionId: disruption.id, eventId: event.id, action: "cancelled", fromVenueId: venue.id, fromStartMin: event.startMin, reason: options.length ? "Relocation would exceed the available budget." : "No venue/time slot satisfies capacity, operating hours, setup/teardown, and staff-conflict constraints.", costDelta: 0 });
+          changes.push({ sequence: changes.length + 1, disruptionId: disruption.id, eventId: event.id, action: "cancelled", fromVenueId: venue.id, fromStartMin: event.startMin, reason: options.length ? "A feasible open replacement was found, but relocation would exceed the available budget." : "No open venue/time slot satisfies capacity, operating hours, setup/teardown, specialist staffing, volunteer coverage, equipment and conflict constraints. Closed venues are excluded before allocation.", costDelta: 0 });
         } else {
           const moved = { ...event, venueId: choice.venue.id, startMin: choice.event.startMin, volunteerIds: choice.event.volunteerIds, relocationSpend: (event.relocationSpend ?? 0) + event.relocationCost, status: "moved" as const };
           events = events.map((e) => e.id === event.id ? moved : e);
