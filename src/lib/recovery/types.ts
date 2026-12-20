@@ -1,7 +1,7 @@
 /** Deterministic recovery-planning contracts. Kept separate from the live festival UI model. */
 export type RecoveryEventStatus = "scheduled" | "completed" | "moved" | "cancelled";
 export type Disruption =
-  | { id: string; order: number; type: "speaker-cancelled"; artistId: string; reason: string }
+  | { id: string; order: number; type: "speaker-cancelled"; artistId: string; affectedEventIds?: string[]; reason: string }
   | { id: string; order: number; type: "venue-closed"; venueId: string; reason: string }
   | { id: string; order: number; type: "sponsor-withdrawn"; amount: number; reason: string };
 
