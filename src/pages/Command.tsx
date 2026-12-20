@@ -7,6 +7,7 @@ import { VenueAvailabilityOverview } from "@/components/command/VenueAvailabilit
 import { ActivityOverview } from "@/components/command/ActivityOverview";
 import { ResourceOverview } from "@/components/command/ResourceOverview";
 import { IncidentDesk } from "@/components/command/IncidentDesk";
+import { RecoveryWorkbench } from "@/components/command/RecoveryWorkbench";
 import { SiteMap } from "@/components/festival/SiteMap";
 import { ArrowUpRight, VenueGlyph } from "@/components/ui/Icons";
 import { Marquee } from "@/components/ui/Marquee";
@@ -197,6 +198,8 @@ export default function CommandPage() {
             <SectionHeading index="05" title="Available resources" note={`${stats.resourceTypes} INVENTORY LINES`} />
             <ResourceOverview festival={festival} />
           </section>
+
+          <RecoveryWorkbench />
 
           <IncidentDesk />
         </div>
