@@ -29,6 +29,10 @@ export interface RecoveryEvent {
   relocationCost: number;
   staffIds: string[];
   requiredStaff: number;
+  /** Optional allowed start-time window for deterministic rescheduling. */
+  earliestStartMin?: number;
+  latestStartMin?: number;
+  slotStepMinutes?: number;
   status: RecoveryEventStatus;
 }
 export interface RecoveryScenario {
@@ -44,6 +48,8 @@ export interface RecoveryChange {
   action: "kept" | "moved" | "cancelled" | "budget-revised";
   fromVenueId?: string;
   toVenueId?: string;
+  fromStartMin?: number;
+  toStartMin?: number;
   reason: string;
   costDelta: number;
 }
