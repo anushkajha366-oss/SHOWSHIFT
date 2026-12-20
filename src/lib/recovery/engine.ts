@@ -100,6 +100,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
   const spend = activeSpend();
   if (spend > budget) issues.push(`Planned spend ₹${spend} exceeds revised budget ₹${budget}; completed events cannot be changed.`);
   for (const event of active) {
+    if (event.status === "completed") continue;
     const venue = venues.get(event.venueId);
     if (!venue || venue.closed) issues.push(`${event.id}: assigned venue is unavailable.`);
     else if (!fits(event, venue, active.filter((e) => e.id !== event.id))) issues.push(`${event.id}: final assignment conflicts with venue, time, capacity or staff constraints.`);
