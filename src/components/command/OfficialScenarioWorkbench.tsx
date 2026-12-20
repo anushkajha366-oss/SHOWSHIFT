@@ -30,7 +30,7 @@ export function OfficialScenarioWorkbench() {
     <header className="border-b-[3px] border-ink bg-signal p-4 text-ink sm:p-6">
       <div className="label-mono">04 / OFFICIAL CHALLENGE · ORDERED DISRUPTION RUN</div>
       <h2 className="mt-2 font-display text-5xl leading-[0.85] sm:text-6xl">Four hits. One rebuild.</h2>
-      <p className="mt-3 max-w-3xl text-sm">A deterministic replay over the 30-event, 10-venue and 50-volunteer festival dataset. Each stage starts from the same baseline and applies updates cumulatively in the required order. Planning costs are illustrative estimates, not organiser pricing.</p>
+      <p className="mt-3 max-w-3xl text-sm">A deterministic replay over the 30-event, 10-venue and 50-volunteer festival dataset. Each stage starts from the same baseline and applies updates cumulatively in the required order. Planning costs are illustrative, uncommitted estimates—not organiser pricing. Relocation estimates for events later cancelled are released from the final plan budget and recorded in the change log.</p>
     </header>
     <div className="grid grid-cols-2 gap-2 p-4 sm:grid-cols-4 sm:p-6">
       <Metric label="STARTING BUDGET" value={money(500000)} />
@@ -82,7 +82,8 @@ export function OfficialScenarioWorkbench() {
         {final.changes.map((change) => <div key={change.sequence} className="border-t border-chalk/15 py-2">
           <div className="label-mono text-volt">{String(change.sequence).padStart(2, "0")} · {change.action.toUpperCase()} · {change.eventId?.toUpperCase() ?? change.disruptionId}</div>
           <p className="mt-1 text-xs text-chalk/65">{change.reason}</p>
-          {change.action === "moved" && <p className="mt-1 label-mono text-volt">RELOCATION CHARGE · {money(change.costDelta)}</p>}
+          {change.action === "moved" && <p className="mt-1 label-mono text-volt">PROVISIONAL RELOCATION ESTIMATE · {money(change.costDelta)}</p>}
+          {change.action === "cost-released" && <p className="mt-1 label-mono text-signal">UNCOMMITTED ESTIMATE RELEASED · {money(Math.abs(change.costDelta))}</p>}
         </div>)}
       </div>
       {final.issues.length > 0 && <div className="mt-4 border-2 border-signal/50 p-3">
