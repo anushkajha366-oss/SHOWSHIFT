@@ -56,7 +56,8 @@ export function createFestivalRecoveryScenario(
       earliestStartMin: Math.max(0, startMin - 60),
       latestStartMin: Math.min(1439, startMin + 60),
       slotStepMinutes: 15,
-      status: "scheduled",
+      // Preserve completed events as immutable records in every recovery replay.
+      status: event.status === "completed" ? "completed" : "scheduled",
     };
   });
   // Greedily allocate two distinct volunteers per event without overlapping shifts.
