@@ -42,9 +42,14 @@ export function AppFrame({ children, className }: { children: ReactNode; classNa
         </nav>
         <div className="flex flex-col items-center gap-3 px-2 py-4">
           <StatusDot />
-          <span className="label-mono text-[0.58rem] [writing-mode:vertical-rl] rotate-180 opacity-60">
-            PART 02 · INCIDENTS
-          </span>
+          <Link
+            to="/command?focus=incident-desk"
+            aria-label="Open Incident Desk"
+            title="Open Incident Desk"
+            className="label-mono text-[0.58rem] [writing-mode:vertical-rl] rotate-180 opacity-60 transition-colors hover:text-volt focus-visible:text-volt focus-visible:outline focus-visible:outline-2 focus-visible:outline-volt"
+          >
+            PART 02 · INCIDENTS ↗
+          </Link>
         </div>
       </aside>
 
