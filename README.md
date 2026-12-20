@@ -11,10 +11,15 @@ Built for the Klymb AI Hackathon 2026, Problem 3 (Crisis Manager).
 ## Screenshots
 
 <img width="1902" height="905" alt="image" src="https://github.com/user-attachments/assets/85c64a95-5908-4891-83db-9e65a81e29de" />
+
 <img width="1917" height="903" alt="image" src="https://github.com/user-attachments/assets/bd63f87a-6528-4716-8bc8-1f385be3ee60" />
+
 <img width="1917" height="907" alt="image" src="https://github.com/user-attachments/assets/8336a3fb-9794-400d-a69a-fd138a8f61b8" />
+
 <img width="1906" height="910" alt="image" src="https://github.com/user-attachments/assets/bed54cc4-09f2-4c44-a4ea-239e8561fb43" />
+
 <img width="1892" height="911" alt="image" src="https://github.com/user-attachments/assets/bf6233f3-5baf-4fae-8452-f1beaf2123a5" />
+
 <img width="1762" height="910" alt="image" src="https://github.com/user-attachments/assets/0ebea192-ea4c-4223-b25e-b8cbd2656303" />
 
 
@@ -30,6 +35,13 @@ A festival plan depends on venue capacity, operating hours, staff, volunteers, e
 - Rebuilds upcoming events while keeping completed events fixed.
 - Tests alternative venues and slots against hard constraints. An event is feasible only if its capacity, staffing, timing, resource, and budget requirements are all met.
 - Explains every move and cancellation, with a chronological change log, costs, remaining funds, and unassigned volunteers.
+ - Interactive 3D festival environment
+- Festival schedule and resource management
+- Sequential incident simulation
+- Constraint-based recovery engine
+- Live recovery sandbox
+- Budget and resource tracking
+- Explainable decisions and chronological change log
 
 ## Official scenario replay
 
@@ -39,6 +51,9 @@ Disruptions are applied in this order:
 2. Rose Terrace closure
 3. Cobalt Dome closure
 4. Sponsor withdrawal of INR 1,50,000
+
+<img width="967" height="468" alt="image" src="https://github.com/user-attachments/assets/3db1d781-9e33-4ca5-bb9d-0ed23b948216" />
+
 
 | Metric | Result |
 |---|---|
