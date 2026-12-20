@@ -61,11 +61,11 @@ export function OfficialScenarioWorkbench() {
           <thead className="label-mono text-chalk/45"><tr><th className="p-2">EVENT</th><th className="p-2">DAY / SLOT</th><th className="p-2">VENUE</th><th className="p-2">STAFF</th><th className="p-2">VOLUNTEERS</th><th className="p-2">COST</th><th className="p-2">STATUS</th></tr></thead>
           <tbody>{final.events.map((event) => <tr key={event.id} className="border-t border-chalk/15">
             <td className="p-2"><span className="label-mono text-volt">{event.id.toUpperCase()}</span><div className="mt-1 font-semibold">{event.title}</div></td>
-            <td className="p-2">D{event.day + 1} · {clock(event.startMin)}</td>
-            <td className="p-2">{venueNames.get(event.venueId) ?? event.venueId}</td>
-            <td className="p-2">{event.staffIds.length}/{event.requiredStaff}</td>
-            <td className="p-2">{(event.volunteerIds ?? []).length}</td>
-            <td className="p-2">{money(event.status === "cancelled" ? 0 : event.baseCost + (event.status === "moved" ? event.relocationCost : 0))}</td>
+            <td className="p-2">{event.status === "cancelled" ? "—" : `D${event.day + 1} · ${clock(event.startMin)}`}</td>
+            <td className="p-2">{event.status === "cancelled" ? "NO ACTIVE ASSIGNMENT" : venueNames.get(event.venueId) ?? event.venueId}</td>
+            <td className="p-2">{event.status === "cancelled" ? "—" : `${event.staffIds.length}/${event.requiredStaff}`}</td>
+            <td className="p-2">{event.status === "cancelled" ? "—" : (event.volunteerIds ?? []).length}</td>
+            <td className="p-2">{money(event.status === "cancelled" ? 0 : event.baseCost + (event.relocationSpend ?? 0))}</td>
             <td className={`p-2 label-mono ${event.status === "cancelled" ? "text-signal" : event.status === "moved" ? "text-volt" : "text-chalk"}`}>{event.status.toUpperCase()}</td>
           </tr>)}</tbody>
         </table>
