@@ -3,11 +3,22 @@ import type { Disruption, RecoveryChange, RecoveryEvent, RecoveryResult, Recover
 const overlaps = (aStart: number, aEnd: number, bStart: number, bEnd: number) => aStart < bEnd && bStart < aEnd;
 const windowOf = (e: RecoveryEvent) => ({ from: e.startMin - e.setupMin, to: e.startMin + e.durationMin + e.teardownMin });
 
-function fits(event: RecoveryEvent, venue: RecoveryVenue, placed: RecoveryEvent[]): boolean {
+function fits(event: RecoveryEvent, venue: RecoveryVenue, placed: RecoveryEvent[], volunteers: RecoveryScenario["volunteers"] = [], resources: RecoveryScenario["resources"] = []): boolean {
   if (venue.closed || event.attendance > venue.capacity || event.staffIds.length < event.requiredStaff) return false;
   const w = windowOf(event);
   if (w.from < venue.openMin || w.to > venue.closeMin) return false;
   if (placed.some((other) => other.venueId === venue.id && other.day === event.day && overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to))) return false;
+  const volunteerById = new Map((volunteers ?? []).map((volunteer) => [volunteer.id, volunteer]));
+  for (const id of event.volunteerIds ?? []) {
+    const volunteer = volunteerById.get(id);
+    if (!volunteer || volunteer.day !== event.day || volunteer.shiftStartMin > w.from || volunteer.shiftEndMin < w.to) return false;
+  }
+  const resourceStock = new Map((resources ?? []).map((resource) => [resource.id, resource.quantity]));
+  for (const need of event.resourceNeeds ?? []) {
+    const concurrent = placed.filter((other) => other.day === event.day && overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to))
+      .reduce((sum, other) => sum + (other.resourceNeeds ?? []).filter((item) => item.resourceId === need.resourceId).reduce((n, item) => n + item.quantity, 0), need.quantity);
+    if (concurrent > (resourceStock.get(need.resourceId) ?? 0)) return false;
+  }
   const staff = new Set(event.staffIds);
   const volunteers = new Set(event.volunteerIds ?? []);
   return !placed.some((other) => other.day === event.day && overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to) && (other.staffIds.some((id) => staff.has(id)) || (other.volunteerIds ?? []).some((id) => volunteers.has(id))));
@@ -45,7 +56,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
         const options = [...venues.values()]
           .filter((v) => v.id !== venue.id)
           .flatMap((v) => slots.map((startMin) => ({ venue: v, event: { ...event, startMin } })))
-          .filter(({ venue: candidateVenue, event: candidateEvent }) => fits(candidateEvent, candidateVenue, placed))
+          .filter(({ venue: candidateVenue, event: candidateEvent }) => fits(candidateEvent, candidateVenue, placed, scenario.volunteers, scenario.resources))
           .sort((a, b) => a.venue.capacity - b.venue.capacity || Math.abs(a.event.startMin - event.startMin) - Math.abs(b.event.startMin - event.startMin) || a.venue.id.localeCompare(b.venue.id));
         const choice = options.find(({ event: candidate }) => event.baseCost + event.relocationCost <= budget);
         if (!choice) {
@@ -103,7 +114,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
     if (event.status === "completed") continue;
     const venue = venues.get(event.venueId);
     if (!venue || venue.closed) issues.push(`${event.id}: assigned venue is unavailable.`);
-    else if (!fits(event, venue, active.filter((e) => e.id !== event.id))) issues.push(`${event.id}: final assignment conflicts with venue, time, capacity or staff constraints.`);
+    else if (!fits(event, venue, active.filter((e) => e.id !== event.id), scenario.volunteers, scenario.resources)) issues.push(`${event.id}: final assignment conflicts with venue, time, capacity or staff constraints.`);
     if (event.staffIds.length < event.requiredStaff) issues.push(`${event.id}: minimum staffing not met.`);
   }
   return { events, budget, spend, remaining: budget - spend, changes, cancelledEventIds: events.filter((e) => e.status === "cancelled").map((e) => e.id), feasible: issues.length === 0, issues };
