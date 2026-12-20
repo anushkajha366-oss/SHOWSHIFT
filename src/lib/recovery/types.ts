@@ -32,6 +32,8 @@ export interface RecoveryEvent {
   requiredStaff: number;
   resourceNeeds?: Array<{ resourceId: string; quantity: number }>;
   volunteerIds?: string[];
+  minimumVolunteers?: number;
+  requiredVolunteerRoles?: string[];
   /** Optional allowed start-time window for deterministic rescheduling. */
   earliestStartMin?: number;
   latestStartMin?: number;
