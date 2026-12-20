@@ -9,28 +9,30 @@ const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2,
 
 function peakResourceUse(events: RecoveryEvent[], scenario: RecoveryScenario) {
   return (scenario.resources ?? []).map((resource) => {
-    const boundaries: Array<{ minute: number; delta: number }> = [];
-    for (const event of events) {
-      if (event.status === "cancelled") continue;
-      const quantity = (event.resourceNeeds ?? []).filter((need) => need.resourceId === resource.id)
-        .reduce((sum, need) => sum + need.quantity, 0);
-      if (quantity <= 0) continue;
-      const start = event.startMin - event.setupMin;
-      const end = event.startMin + event.durationMin + event.teardownMin;
-      boundaries.push({ minute: start, delta: quantity }, { minute: end, delta: -quantity });
-    }
-    boundaries.sort((a, b) => a.minute - b.minute);
-    let current = 0;
     let peak = 0;
-    for (let index = 0; index < boundaries.length;) {
-      const minute = boundaries[index].minute;
-      let netDelta = 0;
-      while (index < boundaries.length && boundaries[index].minute === minute) {
-        netDelta += boundaries[index].delta;
-        index += 1;
+    for (let day = 0; day < 3; day += 1) {
+      const boundaries: Array<{ minute: number; delta: number }> = [];
+      for (const event of events) {
+        if (event.status === "cancelled" || event.day !== day) continue;
+        const quantity = (event.resourceNeeds ?? []).filter((need) => need.resourceId === resource.id)
+          .reduce((sum, need) => sum + need.quantity, 0);
+        if (quantity <= 0) continue;
+        const from = event.startMin - event.setupMin;
+        const to = event.startMin + event.durationMin + event.teardownMin;
+        boundaries.push({ minute: from, delta: quantity }, { minute: to, delta: -quantity });
       }
-      current += netDelta;
-      peak = Math.max(peak, current);
+      boundaries.sort((a, b) => a.minute - b.minute);
+      let current = 0;
+      for (let index = 0; index < boundaries.length;) {
+        const minute = boundaries[index].minute;
+        let netDelta = 0;
+        while (index < boundaries.length && boundaries[index].minute === minute) {
+          netDelta += boundaries[index].delta;
+          index += 1;
+        }
+        current += netDelta;
+        peak = Math.max(peak, current);
+      }
     }
     return { ...resource, peak, headroom: resource.quantity - peak };
   });
