@@ -8,7 +8,7 @@ const money = (value: number) => `₹${Math.round(value).toLocaleString("en-IN")
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 
 const sequence: Disruption[] = [
-  { id: "demo-speaker-cancel", order: 1, type: "speaker-cancelled", artistId: "art-11", reason: "Featured speaker unavailable; associated upcoming sessions must be removed." },
+  { id: "demo-speaker-cancel", order: 1, type: "speaker-cancelled", artistId: "art-11", affectedEventIds: ["evt-25"], reason: "Featured speaker unavailable; associated upcoming sessions must be removed." },
   { id: "demo-venue-closure-1", order: 2, type: "venue-closed", venueId: "ven-terrace", reason: "Venue 1 closed after a safety incident." },
   { id: "demo-venue-closure-2", order: 3, type: "venue-closed", venueId: "ven-cobalt", reason: "Venue 2 closed after a safety incident." },
   { id: "demo-sponsor-withdrawal", order: 4, type: "sponsor-withdrawn", amount: 150_000, reason: "Sponsor withdrawal: available budget reduced by 30%, from ₹5,00,000 to ₹3,50,000." },
