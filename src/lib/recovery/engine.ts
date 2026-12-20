@@ -113,9 +113,38 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
   for (const event of active) {
     if (event.status === "completed") continue;
     const venue = venues.get(event.venueId);
-    if (!venue || venue.closed) issues.push(`${event.id}: assigned venue is unavailable.`);
-    else if (!fits(event, venue, active.filter((e) => e.id !== event.id), scenario.volunteers, scenario.resources)) issues.push(`${event.id}: final assignment conflicts with venue, time, capacity or staff constraints.`);
-    if (event.staffIds.length < event.requiredStaff) issues.push(`${event.id}: minimum staffing not met.`);
+    const w = windowOf(event);
+    if (!venue || venue.closed) {
+      issues.push(`${event.id}: assigned venue is unavailable.`);
+      continue;
+    }
+    if (event.attendance > venue.capacity) issues.push(`${event.id}: capacity shortfall — ${event.attendance} attendees for ${venue.capacity} seats at ${venue.name}.`);
+    if (w.from < venue.openMin || w.to > venue.closeMin) issues.push(`${event.id}: operating-hours violation — setup/teardown window falls outside ${venue.name} hours.`);
+    if (event.staffIds.length < event.requiredStaff) issues.push(`${event.id}: staffing shortfall — requires ${event.requiredStaff}, assigned ${event.staffIds.length}.`);
+    for (const id of event.volunteerIds ?? []) {
+      const volunteer = (scenario.volunteers ?? []).find((item) => item.id === id);
+      if (!volunteer || volunteer.day !== event.day || volunteer.shiftStartMin > w.from || volunteer.shiftEndMin < w.to) {
+        issues.push(`${event.id}: volunteer shift violation — ${id} is not available for the full setup/event/teardown window.`);
+      }
+    }
+    for (const need of event.resourceNeeds ?? []) {
+      const stock = (scenario.resources ?? []).find((item) => item.id === need.resourceId)?.quantity ?? 0;
+      if (need.quantity > stock) issues.push(`${event.id}: equipment shortage — needs ${need.quantity} of ${need.resourceId}, inventory is ${stock}.`);
+      const concurrent = active.filter((other) => other.id !== event.id && other.day === event.day &&
+        overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to))
+        .reduce((sum, other) => sum + (other.resourceNeeds ?? []).filter((item) => item.resourceId === need.resourceId).reduce((n, item) => n + item.quantity, 0), need.quantity);
+      if (concurrent > stock) issues.push(`${event.id}: concurrent equipment shortage — ${concurrent} of ${need.resourceId} required at once, inventory is ${stock}.`);
+    }
+    for (const other of active) {
+      if (other.id === event.id || other.day !== event.day) continue;
+      const otherWindow = windowOf(other);
+      if (!overlaps(w.from, w.to, otherWindow.from, otherWindow.to)) continue;
+      if (other.venueId === event.venueId && event.id < other.id) issues.push(`${event.id}/${other.id}: venue overlap at ${venue.name} during setup, event or teardown.`);
+      const sharedStaff = event.staffIds.filter((id) => other.staffIds.includes(id));
+      if (sharedStaff.length && event.id < other.id) issues.push(`${event.id}/${other.id}: staff double-booking — ${sharedStaff.join(", ")}.`);
+      const sharedVolunteers = (event.volunteerIds ?? []).filter((id) => (other.volunteerIds ?? []).includes(id));
+      if (sharedVolunteers.length && event.id < other.id) issues.push(`${event.id}/${other.id}: volunteer double-booking — ${sharedVolunteers.join(", ")}.`);
+    }
   }
   return { events, budget, spend, remaining: budget - spend, changes, cancelledEventIds: events.filter((e) => e.status === "cancelled").map((e) => e.id), feasible: issues.length === 0, issues };
 }
