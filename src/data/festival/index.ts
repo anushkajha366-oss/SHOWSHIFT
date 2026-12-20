@@ -22,7 +22,7 @@ export const FESTIVAL: Festival = {
   id: "fest-halflife-2026",
   name: "HALFLIFE",
   edition: "2026",
-  tagline: "Three days. Six venues. One grid.",
+  tagline: "Three days. Ten venues. One grid.",
   location: "Brightwater Docklands",
   days: DAYS,
   referenceTime: "2026-06-12T15:10:00",
