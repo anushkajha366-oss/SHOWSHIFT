@@ -33,12 +33,16 @@ export function LiveRecoveryPanel() {
             <p className="mt-2 text-sm text-chalk/65">{active.length === 0 ? "Register a venue closure in Incident Desk to generate a live festival recovery proposal." : `${affected.length} event changes proposed across ${active.length} active incident(s).`}</p>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <Metric label="PROPOSED SPEND" value={money(result.spend)} />
-            <Metric label="REMAINING BUDGET" value={money(result.remaining)} />
+            <Metric label={active.length === 0 ? "BASELINE ESTIMATED SPEND" : "PROPOSED SPEND"} value={money(result.spend)} />
+            <Metric label={active.length === 0 ? "BASELINE BUDGET REMAINING" : "REVISED BUDGET REMAINING"} value={money(result.remaining)} />
             <Metric label="MOVED EVENTS" value={String(result.events.filter((event) => event.status === "moved").length)} />
             <Metric label="CANCELLED EVENTS" value={String(result.cancelledEventIds.length)} />
           </div>
-          <div className="border-l-4 border-volt bg-volt/10 p-3 text-xs text-chalk/70">Budget model: ₹5,00,000 starting envelope. Event operating and relocation costs are transparent planning estimates, not organiser-supplied actuals. Replace them with verified cost data before treating the financial result as authoritative.</div>
+          <div className="border-l-4 border-volt bg-volt/10 p-3 text-xs text-chalk/70">
+            {active.length === 0
+              ? "Starting budget: ₹5,00,000. The 30% sponsor-withdrawal demo reduces this to ₹3,50,000 only when that disruption is applied. Current event costs are transparent planning estimates, not organiser-supplied actuals."
+              : "Starting budget: ₹5,00,000. Apply the sponsor-withdrawal disruption to reduce the available budget by 30% to ₹3,50,000. Current event costs are transparent planning estimates, not organiser-supplied actuals."}
+          </div>
         </div>
         <div>
           <div className="label-mono mb-2 text-chalk/50">PROPOSED EVENT CHANGES</div>
@@ -62,7 +66,7 @@ export function LiveRecoveryPanel() {
               })}
             </div>
           )}
-          {result.issues.length > 0 && <div className="mt-3 border-2 border-signal/50 p-3"><div className="label-mono text-signal">CONSTRAINT REVIEW</div><ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-chalk/65">{result.issues.slice(0, 8).map((issue) => <li key={issue}>{issue}</li>)}</ul></div>}
+          {active.length > 0 && result.issues.length > 0 && <div className="mt-3 border-2 border-signal/50 p-3"><div className="label-mono text-signal">CONSTRAINT REVIEW</div><ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-chalk/65">{result.issues.slice(0, 8).map((issue) => <li key={issue}>{issue}</li>)}</ul></div>}
           <div className="mt-4">
             <div className="label-mono mb-2 text-chalk/50">CHRONOLOGICAL DECISION LOG</div>
             {result.changes.length === 0 ? <p className="text-xs text-chalk/45">No recovery decisions recorded.</p> : result.changes.map((change) => <div key={change.sequence} className="border-t border-chalk/20 py-2"><div className="label-mono text-volt">{String(change.sequence).padStart(2,"0")} · {change.action.toUpperCase()}</div><p className="mt-1 text-xs text-chalk/65">{change.reason}</p></div>)}
