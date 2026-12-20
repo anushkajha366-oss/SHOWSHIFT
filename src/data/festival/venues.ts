@@ -91,4 +91,24 @@ export const VENUES: Venue[] = [
     operatingHours: { openMin: 17 * 60, closeMin: 27 * 60 },
     position: { x: 12, z: 10 },
   },
+  {
+    id: "ven-pulse", code: "07", name: "Pulse Pavilion", type: "tent", status: "operational", capacity: 1200,
+    description: "A modular performance pavilion for workshops, showcases and experimental sets.", indoor: true, powerKva: 90, accessible: true,
+    operatingHours: { openMin: 9 * 60, closeMin: 24 * 60 }, position: { x: -20, z: -12 },
+  },
+  {
+    id: "ven-arcade", code: "08", name: "Arcade Hall", type: "warehouse", status: "operational", capacity: 900,
+    description: "An adaptable indoor hall for interactive installations, talks and intimate performances.", indoor: true, powerKva: 75, accessible: true,
+    operatingHours: { openMin: 9 * 60, closeMin: 23 * 60 }, position: { x: 20, z: -12 },
+  },
+  {
+    id: "ven-garden", code: "09", name: "Afterglow Garden", type: "open-air", status: "operational", capacity: 1500,
+    description: "A landscaped outdoor stage for daytime sessions and community performances.", indoor: false, powerKva: 100, accessible: true,
+    operatingHours: { openMin: 9 * 60, closeMin: 22 * 60 }, position: { x: -20, z: 12 },
+  },
+  {
+    id: "ven-lab", code: "10", name: "Signal Lab", type: "dome", status: "operational", capacity: 600,
+    description: "A compact immersive room for talks, workshops and audiovisual experiments.", indoor: true, powerKva: 60, accessible: true,
+    operatingHours: { openMin: 9 * 60, closeMin: 23 * 60 }, position: { x: 20, z: 12 },
+  },
 ];
