@@ -9,3 +9,4 @@ export type {
   RecoveryScenario,
   RecoveryVenue,
 } from "./types";
+export { createCapacityDemo } from "./capacityDemo";
