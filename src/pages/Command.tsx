@@ -78,17 +78,20 @@ export default function CommandPage() {
                 </dl>
               </div>
               <div className="hazard h-3 border-t-[3px] border-ink" aria-hidden />
-              <a
-                href="#incident-desk"
-                onClick={(event) => {
-                  event.preventDefault();
+              <button
+                type="button"
+                onClick={() => {
                   const target = document.getElementById("incident-desk");
-                  if (target) {
-                    target.scrollIntoView({ behavior: "smooth", block: "start" });
-                    window.history.replaceState(null, "", "#incident-desk");
+                  if (!target) {
+                    console.error("SHOWSHIFT: Incident Desk target #incident-desk was not found.");
+                    return;
                   }
+                  const top = target.getBoundingClientRect().top + window.scrollY - 24;
+                  window.scrollTo({ top, behavior: "smooth" });
+                  target.setAttribute("tabindex", "-1");
+                  target.focus({ preventScroll: true });
                 }}
-                className="group flex min-h-36 flex-col justify-between border-t-[3px] border-chalk bg-ink p-5 text-chalk transition-colors hover:bg-ink-2 focus-visible:outline focus-visible:outline-4 focus-visible:outline-volt"
+                className="group flex min-h-36 w-full flex-col justify-between border-t-[3px] border-chalk bg-ink p-5 text-left text-chalk transition-colors hover:bg-ink-2 focus-visible:outline focus-visible:outline-4 focus-visible:outline-volt"
                 aria-label="Jump to the Incident Desk to register or resolve venue incidents"
               >
                 <div className="flex items-center justify-between gap-3">
@@ -99,7 +102,7 @@ export default function CommandPage() {
                   <div className="font-display text-4xl leading-none">OPEN INCIDENT DESK</div>
                   <p className="label-mono mt-2 text-[0.62rem] text-chalk/60">REGISTER CLOSURES · REVIEW IMPACT · RESOLVE INCIDENTS</p>
                 </div>
-              </a>
+              </button>
             </div>
           </div>
           <Marquee className="relative border-t-[3px] border-chalk bg-chalk py-2 text-ink">
