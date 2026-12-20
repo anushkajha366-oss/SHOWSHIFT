@@ -12,6 +12,8 @@ export function validateRecoveryScenario(scenario: RecoveryScenario): RecoveryCo
   const issues: string[] = [];
   const venues = new Map<string, RecoveryVenue>(scenario.venues.map((v) => [v.id, v]));
   const ids = new Set<string>();
+  const volunteers = new Map((scenario.volunteers ?? []).map((volunteer) => [volunteer.id, volunteer]));
+  const resources = new Map((scenario.resources ?? []).map((resource) => [resource.id, resource]));
   const active = scenario.events.filter((e) => e.status !== "cancelled");
   for (const event of scenario.events) {
     if (ids.has(event.id)) issues.push(`Duplicate event id: ${event.id}`);
@@ -23,6 +25,16 @@ export function validateRecoveryScenario(scenario: RecoveryScenario): RecoveryCo
     const [from, to] = windowOf(event);
     if (from < venue.openMin || to > venue.closeMin) issues.push(`${event.id}: setup/event/teardown falls outside ${venue.name} operating hours`);
     if (event.staffIds.length < event.requiredStaff) issues.push(`${event.id}: requires ${event.requiredStaff} staff; assigned ${event.staffIds.length}`);
+    for (const volunteerId of event.volunteerIds ?? []) {
+      const volunteer = volunteers.get(volunteerId);
+      if (!volunteer) issues.push(`${event.id}: unknown volunteer ${volunteerId}`);
+      else if (volunteer.day !== event.day || volunteer.shiftStartMin > from || volunteer.shiftEndMin < to) issues.push(`${event.id}: volunteer ${volunteerId} is outside their shift`);
+    }
+    for (const need of event.resourceNeeds ?? []) {
+      const resource = resources.get(need.resourceId);
+      if (!resource) issues.push(`${event.id}: unknown resource ${need.resourceId}`);
+      else if (need.quantity > resource.quantity) issues.push(`${event.id}: needs ${need.quantity} of ${need.resourceId}; inventory is ${resource.quantity}`);
+    }
   }
   for (let i = 0; i < active.length; i++) {
     const a = active[i], [a0, a1] = windowOf(a);
@@ -34,7 +46,14 @@ export function validateRecoveryScenario(scenario: RecoveryScenario): RecoveryCo
       if (a.venueId === b.venueId) issues.push(`${a.id}/${b.id}: venue changeover overlap`);
       const shared = a.staffIds.filter((id) => b.staffIds.includes(id));
       if (shared.length) issues.push(`${a.id}/${b.id}: staff double-booked (${shared.join(", ")})`);
+      const sharedVolunteers = (a.volunteerIds ?? []).filter((id) => (b.volunteerIds ?? []).includes(id));
+      if (sharedVolunteers.length) issues.push(`${a.id}/${b.id}: volunteers double-booked (${sharedVolunteers.join(", ")})`);
     }
+  }
+  for (const resource of scenario.resources ?? []) {
+    const demand = active.flatMap((event) => (event.resourceNeeds ?? []).filter((need) => need.resourceId === resource.id).map((need) => ({ event, quantity: need.quantity })));
+    const peak = demand.reduce((max, item) => Math.max(max, item.quantity), 0);
+    if (peak > resource.quantity) issues.push(`Resource ${resource.id}: peak concurrent demand ${peak} exceeds inventory ${resource.quantity}`);
   }
   const spend = active.reduce((sum, event) => sum + event.baseCost, 0);
   if (spend > scenario.budget) issues.push(`Base event costs ₹${spend} exceed budget ₹${scenario.budget}`);
