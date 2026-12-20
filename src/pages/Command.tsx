@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { AppFrame } from "@/components/layout/AppFrame";
 import { StatBlock } from "@/components/command/StatBlock";
 import { ScheduleList } from "@/components/command/ScheduleList";
@@ -22,6 +22,19 @@ import { useFestival } from "@/state/FestivalContext";
 
 export default function CommandPage() {
   const { festival, incidents } = useFestival();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("focus") !== "incident-desk") return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById("incident-desk");
+      if (!target) return;
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.search]);
   const stats = useMemo(() => getFestivalStats(festival), [festival]);
   const status = useMemo(() => getOperatingStatus(festival), [festival]);
   const integrity = useMemo(() => validateFestival(festival), [festival]);
