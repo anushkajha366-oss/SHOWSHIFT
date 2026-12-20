@@ -66,9 +66,38 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
     }
   }
 
+  const activeSpend = () => {
+    const activeIds = new Set(events.filter((e) => e.status !== "cancelled").map((e) => e.id));
+    const base = events.filter((e) => e.status !== "cancelled").reduce((sum, e) => sum + e.baseCost, 0);
+    const relocation = changes
+      .filter((change) => change.action === "moved" && change.eventId && activeIds.has(change.eventId))
+      .reduce((sum, change) => sum + Math.max(0, change.costDelta), 0);
+    return base + relocation;
+  };
+
+  // Protect completed events; if the revised budget is still exceeded, cancel the
+  // lowest-priority upcoming events first (higher priority number means more important).
+  while (activeSpend() > budget) {
+    const candidate = events
+      .filter((event) => event.status !== "completed" && event.status !== "cancelled")
+      .sort((a, b) => a.priority - b.priority || b.baseCost - a.baseCost || a.id.localeCompare(b.id))[0];
+    if (!candidate) break;
+    events = events.map((event) => event.id === candidate.id ? { ...event, status: "cancelled" } : event);
+    changes.push({
+      sequence: changes.length + 1,
+      disruptionId: "budget-recovery",
+      eventId: candidate.id,
+      action: "cancelled",
+      fromVenueId: candidate.venueId,
+      fromStartMin: candidate.startMin,
+      reason: "Cancelled as a last-resort budget adjustment; completed events were protected and lower-priority upcoming events were considered first.",
+      costDelta: 0,
+    });
+  }
+
   const active = events.filter((e) => e.status !== "cancelled");
-  const spend = active.reduce((sum, e) => sum + e.baseCost, 0) + changes.reduce((sum, c) => sum + Math.max(0, c.costDelta), 0);
-  if (spend > budget) issues.push(`Planned spend ₹${spend} exceeds revised budget ₹${budget}.`);
+  const spend = activeSpend();
+  if (spend > budget) issues.push(`Planned spend ₹${spend} exceeds revised budget ₹${budget}; completed events cannot be changed.`);
   for (const event of active) {
     const venue = venues.get(event.venueId);
     if (!venue || venue.closed) issues.push(`${event.id}: assigned venue is unavailable.`);
