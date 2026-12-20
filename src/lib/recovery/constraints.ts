@@ -20,10 +20,12 @@ export function validateRecoveryScenario(scenario: RecoveryScenario): RecoveryCo
     ids.add(event.id);
     const venue = venues.get(event.venueId);
     if (!venue) { issues.push(`${event.id}: unknown venue ${event.venueId}`); continue; }
-    if (venue.closed) issues.push(`${event.id}: venue ${venue.name} is closed`);
-    if (event.attendance > venue.capacity) issues.push(`${event.id}: attendance ${event.attendance} exceeds ${venue.name} capacity ${venue.capacity}`);
     const [from, to] = windowOf(event);
-    if (from < venue.openMin || to > venue.closeMin) issues.push(`${event.id}: setup/event/teardown falls outside ${venue.name} operating hours`);
+    if (event.status !== "completed") {
+      if (venue.closed) issues.push(`${event.id}: venue ${venue.name} is closed`);
+      if (event.attendance > venue.capacity) issues.push(`${event.id}: attendance ${event.attendance} exceeds ${venue.name} capacity ${venue.capacity}`);
+      if (from < venue.openMin || to > venue.closeMin) issues.push(`${event.id}: setup/event/teardown falls outside ${venue.name} operating hours`);
+    }
     if (event.staffIds.length < event.requiredStaff) issues.push(`${event.id}: requires ${event.requiredStaff} staff; assigned ${event.staffIds.length}`);
     for (const volunteerId of event.volunteerIds ?? []) {
       const volunteer = volunteers.get(volunteerId);
