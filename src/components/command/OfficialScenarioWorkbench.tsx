@@ -81,6 +81,7 @@ export function OfficialScenarioWorkbench() {
         {final.changes.map((change) => <div key={change.sequence} className="border-t border-chalk/15 py-2">
           <div className="label-mono text-volt">{String(change.sequence).padStart(2, "0")} · {change.action.toUpperCase()} · {change.eventId?.toUpperCase() ?? change.disruptionId}</div>
           <p className="mt-1 text-xs text-chalk/65">{change.reason}</p>
+          {change.action === "moved" && <p className="mt-1 label-mono text-volt">RELOCATION CHARGE · {money(change.costDelta)}</p>}
         </div>)}
       </div>
       {final.issues.length > 0 && <div className="mt-4 border-2 border-signal/50 p-3">
