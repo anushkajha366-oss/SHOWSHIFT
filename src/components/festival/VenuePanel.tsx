@@ -72,7 +72,7 @@ export function VenuePanel({
         </button>
       </header>
 
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">\n        {venue.status === "closed" && (\n          <div className="border-[3px] border-signal bg-signal/10 p-3">\n            <div className="label-mono text-signal">ACTIVE INCIDENT · VENUE CLOSED</div>\n            <p className="mt-1 text-sm text-chalk/80">Operations at this venue are suspended. Events remain on the original schedule until a recovery plan is generated.</p>\n          </div>\n        )}
         <p className="text-[0.95rem] leading-relaxed text-chalk/80">{venue.description}</p>
 
         {/* capacity + state */}

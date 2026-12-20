@@ -167,14 +167,14 @@ export function VenueNode({
 
       <pointLight color={meta.color} intensity={18 + glow * 30} distance={16} decay={2} position={[0, top * 0.8, 3]} />
 
-      {/* event markers */}
+      {venue.status === "closed" && (\n        <Html position={[0, top + 2.6, 0]} center zIndexRange={[50, 20]} style={{ pointerEvents: "none" }}>\n          <div className="border-[3px] border-ink bg-signal px-3 py-1 text-ink shadow-[4px_4px_0_0_#17171D]">\n            <div className="font-display text-xl leading-none">VENUE CLOSED</div>\n            <div className="label-mono text-[0.55rem]">INCIDENT ACTIVE</div>\n          </div>\n        </Html>\n      )}\n\n      {/* event markers */}
       {events.map((e, i) => (
         <EventMarker
           key={e.id}
           event={e}
           festival={festival}
           position={[(i - (events.length - 1) / 2) * 1.25, markerY, 0]}
-          dimmed={activeDay != null && e.day !== activeDay}
+          dimmed={venue.status === "closed" || (activeDay != null && e.day !== activeDay)}
           highlighted={selectedEventId === e.id}
           onSelect={() => interactive && onSelect(venue.id, e.id)}
         />
@@ -200,7 +200,7 @@ export function VenueNode({
           <span className="px-2 py-1">
             <span className="block whitespace-nowrap font-display text-lg leading-none tracking-wide">{venue.name}</span>
             <span className="label-mono block whitespace-nowrap text-[0.58rem] opacity-70">
-              CAP {formatNumber(venue.capacity)} · {events.length} SETS
+              {venue.status === "closed" ? "CLOSED · INCIDENT" : `CAP ${formatNumber(venue.capacity)} · ${events.length} SETS`}
             </span>
           </span>
         </button>
