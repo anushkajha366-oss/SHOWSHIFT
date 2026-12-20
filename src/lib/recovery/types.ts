@@ -24,6 +24,7 @@ export interface RecoveryEvent {
   setupMin: number;
   teardownMin: number;
   attendance: number;
+  /** Higher values are more important; budget cuts cancel the lowest values first. */
   priority: number;
   baseCost: number;
   relocationCost: number;
