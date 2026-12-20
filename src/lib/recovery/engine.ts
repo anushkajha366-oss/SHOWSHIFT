@@ -7,14 +7,16 @@ function allocateVolunteers(event: RecoveryEvent, placed: RecoveryEvent[], roste
   const w = windowOf(event);
   return (roster ?? []).filter((volunteer) => {
     if (volunteer.day !== event.day || volunteer.shiftStartMin > w.from || volunteer.shiftEndMin < w.to) return false;
+    if ((event.requiredVolunteerRoles ?? []).length && !event.requiredVolunteerRoles!.some((role) => volunteer.roles.includes(role))) return false;
     return !placed.some((other) => other.day === event.day &&
       overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to) &&
       (other.volunteerIds ?? []).includes(volunteer.id));
-  }).slice(0, 2).map((volunteer) => volunteer.id);
+  }).slice(0, Math.max(2, event.minimumVolunteers ?? 0)).map((volunteer) => volunteer.id);
 }
 
 function fits(event: RecoveryEvent, venue: RecoveryVenue, placed: RecoveryEvent[], volunteerRoster: RecoveryScenario["volunteers"] = [], resources: RecoveryScenario["resources"] = []): boolean {
   if (venue.closed || event.attendance > venue.capacity || event.staffIds.length < event.requiredStaff) return false;
+  if ((event.volunteerIds ?? []).length < (event.minimumVolunteers ?? 0)) return false;
   const w = windowOf(event);
   if (w.from < venue.openMin || w.to > venue.closeMin) return false;
   if (placed.some((other) => other.venueId === venue.id && other.day === event.day && overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to))) return false;
@@ -134,7 +136,8 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
     }
     if (event.attendance > venue.capacity) issues.push(`${event.id}: capacity shortfall — ${event.attendance} attendees for ${venue.capacity} seats at ${venue.name}.`);
     if (w.from < venue.openMin || w.to > venue.closeMin) issues.push(`${event.id}: operating-hours violation — setup/teardown window falls outside ${venue.name} hours.`);
-    if (event.staffIds.length < event.requiredStaff) issues.push(`${event.id}: staffing shortfall — requires ${event.requiredStaff}, assigned ${event.staffIds.length}.`);
+    if (event.staffIds.length < event.requiredStaff) issues.push(`${event.id}: specialist staffing shortfall — requires ${event.requiredStaff}, assigned ${event.staffIds.length}.`);
+    if ((event.volunteerIds ?? []).length < (event.minimumVolunteers ?? 0)) issues.push(`${event.id}: volunteer shortfall — requires ${event.minimumVolunteers ?? 0}, assigned ${(event.volunteerIds ?? []).length}.`);
     for (const id of event.volunteerIds ?? []) {
       const volunteer = (scenario.volunteers ?? []).find((item) => item.id === id);
       if (!volunteer || volunteer.day !== event.day || volunteer.shiftStartMin > w.from || volunteer.shiftEndMin < w.to) {
