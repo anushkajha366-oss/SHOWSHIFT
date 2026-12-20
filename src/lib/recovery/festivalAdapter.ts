@@ -71,6 +71,7 @@ export function createFestivalRecoveryScenario(
     const to = event.startMin + event.durationMin + event.teardownMin;
     const available = volunteers.filter((volunteer) => {
       if (volunteer.day !== event.day || volunteer.shiftStartMin > from || volunteer.shiftEndMin < to) return false;
+      if ((event.requiredVolunteerRoles ?? []).length && !event.requiredVolunteerRoles!.some((role) => volunteer.roles.includes(role))) return false;
       return !(volunteerBookings.get(volunteer.id) ?? []).some((booking) => booking.day === event.day && from < booking.to && booking.from < to);
     }).slice(0, 2);
     event.volunteerIds = available.map((volunteer) => volunteer.id);
