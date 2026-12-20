@@ -14,12 +14,14 @@ function r(
 
 export const RESOURCES: Resource[] = [
   r(1, "line-array", "Line-array speaker cabinet", "audio", "cabinets", 170),
-  r(2, "sub", "Subwoofer stack", "audio", "stacks", 56),
+  // Synthetic inventory sized above the maximum concurrent demand in the published event riders (60 stacks).
+  r(2, "sub", "Subwoofer stack", "audio", "stacks", 66),
   r(3, "foh", "FOH mixing console", "audio", "consoles", 10),
   r(4, "wedge", "Monitor wedge", "audio", "wedges", 72),
   r(5, "mic", "Wireless microphone kit", "audio", "kits", 40),
   r(6, "moving-head", "Moving-head fixture", "lighting", "fixtures", 280),
-  r(7, "laser", "Laser projector", "lighting", "units", 14),
+  // Synthetic inventory sized above the maximum concurrent demand in the published event riders (16 units).
+  r(7, "laser", "Laser projector", "lighting", "units", 18),
   r(8, "led", "LED video panel", "video", "panels", 420),
   r(9, "truss", "Truss section", "staging", "sections", 220),
   r(10, "deck", "Stage deck module", "staging", "modules", 120),
