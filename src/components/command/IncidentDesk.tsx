@@ -34,13 +34,13 @@ export function IncidentDesk() {
     setError("");
     setSelected((current) => current.includes(id)
       ? current.filter((value) => value !== id)
-      : current.length < 2 ? [...current, id] : current);
+      : current.length < Math.max(0, 2 - closedIds.size) ? [...current, id] : current);
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (selected.length === 0) {
-      setError("Select at least one operational venue.");
+      setError("Select at least one operational venue. The scenario supports a maximum of two active closures.");
       return;
     }
     if (selected.some((id) => closedIds.has(id))) {
@@ -71,7 +71,7 @@ export function IncidentDesk() {
       <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
         <form onSubmit={submit} className="space-y-5 border-b-[3px] border-chalk p-4 sm:p-6 lg:border-b-0 lg:border-r-[3px]">
           <div>
-            <div className="label-mono mb-2 text-chalk/60">A / SELECT VENUES · UP TO TWO PER INCIDENT</div>
+            <div className="label-mono mb-2 text-chalk/60">A / SELECT VENUES · UP TO TWO VENUES TOTAL</div>
             <div className="grid gap-2 sm:grid-cols-2">
               {festival.venues.map((venue) => {
                 const meta = VENUE_TYPE_META[venue.type];

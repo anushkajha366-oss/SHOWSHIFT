@@ -264,7 +264,7 @@ export function SiteMap({
               }
             }}
           >
-            {venue.status === "closed" && <circle r={7.1} fill="none" stroke={PALETTE.signal} strokeWidth={0.65} strokeDasharray="0.7 0.5" />}
+            {v.status === "closed" && <circle r={7.1} fill="none" stroke={PALETTE.signal} strokeWidth={0.65} strokeDasharray="0.7 0.5" />}
             {(sel || hov) && (
               <circle r={6.4} fill="none" stroke={PALETTE.volt} strokeWidth={0.28} strokeDasharray="0.9 0.6" className="animate-dash-map" />
             )}
@@ -275,7 +275,7 @@ export function SiteMap({
 
             {showLabels && (
               <g transform="translate(0 6.8)">
-                <rect x={-4.6} y={-0.2} width={9.2} height={2.5} fill={venue.status === "closed" ? PALETTE.signal : sel ? PALETTE.volt : PALETTE.chalk} />
+                <rect x={-4.6} y={-0.2} width={9.2} height={2.5} fill={v.status === "closed" ? PALETTE.signal : sel ? PALETTE.volt : PALETTE.chalk} />
                 <rect x={-4.6} y={-0.2} width={1.9} height={2.5} fill={meta.color} />
                 <text x={-3.65} y={1.55} fontSize={1.15} textAnchor="middle" fill={meta.onColor} style={{ fontFamily: "var(--font-display)" }}>
                   {v.code}
@@ -298,7 +298,7 @@ export function SiteMap({
                 <g
                   key={e.id}
                   transform={`translate(${x} -5.4) scale(${hl ? 1.5 : on ? 1 : 0.6})`}
-                  opacity={on && venue.status !== "closed" ? 1 : 0.35}
+                  opacity={on && v.status !== "closed" ? 1 : 0.35}
                   style={{ cursor: interactive ? "pointer" : "inherit", transition: "transform .2s" }}
                   onClick={(ev) => {
                     if (!interactive) return;
