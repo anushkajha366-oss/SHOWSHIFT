@@ -3,6 +3,16 @@ import type { Disruption, RecoveryChange, RecoveryEvent, RecoveryResult, Recover
 const overlaps = (aStart: number, aEnd: number, bStart: number, bEnd: number) => aStart < bEnd && bStart < aEnd;
 const windowOf = (e: RecoveryEvent) => ({ from: e.startMin - e.setupMin, to: e.startMin + e.durationMin + e.teardownMin });
 
+function allocateVolunteers(event: RecoveryEvent, placed: RecoveryEvent[], roster: RecoveryScenario["volunteers"] = []): string[] {
+  const w = windowOf(event);
+  return (roster ?? []).filter((volunteer) => {
+    if (volunteer.day !== event.day || volunteer.shiftStartMin > w.from || volunteer.shiftEndMin < w.to) return false;
+    return !placed.some((other) => other.day === event.day &&
+      overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to) &&
+      (other.volunteerIds ?? []).includes(volunteer.id));
+  }).slice(0, 2).map((volunteer) => volunteer.id);
+}
+
 function fits(event: RecoveryEvent, venue: RecoveryVenue, placed: RecoveryEvent[], volunteerRoster: RecoveryScenario["volunteers"] = [], resources: RecoveryScenario["resources"] = []): boolean {
   if (venue.closed || event.attendance > venue.capacity || event.staffIds.length < event.requiredStaff) return false;
   const w = windowOf(event);
@@ -55,7 +65,11 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
         slots.sort((a, b) => Math.abs(a - event.startMin) - Math.abs(b - event.startMin) || a - b);
         const options = [...venues.values()]
           .filter((v) => v.id !== venue.id)
-          .flatMap((v) => slots.map((startMin) => ({ venue: v, event: { ...event, startMin } })))
+          .flatMap((v) => slots.map((startMin) => {
+            const candidate = { ...event, startMin };
+            candidate.volunteerIds = allocateVolunteers(candidate, placed, scenario.volunteers);
+            return { venue: v, event: candidate };
+          }))
           .filter(({ venue: candidateVenue, event: candidateEvent }) => fits(candidateEvent, candidateVenue, placed, scenario.volunteers, scenario.resources))
           .sort((a, b) => a.venue.capacity - b.venue.capacity || Math.abs(a.event.startMin - event.startMin) - Math.abs(b.event.startMin - event.startMin) || a.venue.id.localeCompare(b.venue.id));
         const choice = options.find(({ event: candidate }) => event.baseCost + event.relocationCost <= budget);
@@ -63,7 +77,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
           events = events.map((e) => e.id === event.id ? { ...e, status: "cancelled" } : e);
           changes.push({ sequence: changes.length + 1, disruptionId: disruption.id, eventId: event.id, action: "cancelled", fromVenueId: venue.id, fromStartMin: event.startMin, reason: options.length ? "Relocation would exceed the available budget." : "No venue/time slot satisfies capacity, operating hours, setup/teardown, and staff-conflict constraints.", costDelta: 0 });
         } else {
-          const moved = { ...event, venueId: choice.venue.id, startMin: choice.event.startMin, status: "moved" as const };
+          const moved = { ...event, venueId: choice.venue.id, startMin: choice.event.startMin, volunteerIds: choice.event.volunteerIds, status: "moved" as const };
           events = events.map((e) => e.id === event.id ? moved : e);
           const timeNote = choice.event.startMin === event.startMin ? "same time" : `rescheduled to minute ${choice.event.startMin}`;
           changes.push({ sequence: changes.length + 1, disruptionId: disruption.id, eventId: event.id, action: "moved", fromVenueId: venue.id, toVenueId: choice.venue.id, fromStartMin: event.startMin, toStartMin: choice.event.startMin, reason: `Moved to ${choice.venue.name} (${timeNote}); capacity, hours and staff checks passed.`, costDelta: event.relocationCost });
