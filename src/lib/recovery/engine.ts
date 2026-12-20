@@ -3,12 +3,12 @@ import type { Disruption, RecoveryChange, RecoveryEvent, RecoveryResult, Recover
 const overlaps = (aStart: number, aEnd: number, bStart: number, bEnd: number) => aStart < bEnd && bStart < aEnd;
 const windowOf = (e: RecoveryEvent) => ({ from: e.startMin - e.setupMin, to: e.startMin + e.durationMin + e.teardownMin });
 
-function fits(event: RecoveryEvent, venue: RecoveryVenue, placed: RecoveryEvent[], volunteers: RecoveryScenario["volunteers"] = [], resources: RecoveryScenario["resources"] = []): boolean {
+function fits(event: RecoveryEvent, venue: RecoveryVenue, placed: RecoveryEvent[], volunteerRoster: RecoveryScenario["volunteers"] = [], resources: RecoveryScenario["resources"] = []): boolean {
   if (venue.closed || event.attendance > venue.capacity || event.staffIds.length < event.requiredStaff) return false;
   const w = windowOf(event);
   if (w.from < venue.openMin || w.to > venue.closeMin) return false;
   if (placed.some((other) => other.venueId === venue.id && other.day === event.day && overlaps(w.from, w.to, windowOf(other).from, windowOf(other).to))) return false;
-  const volunteerById = new Map((volunteers ?? []).map((volunteer) => [volunteer.id, volunteer]));
+  const volunteerById = new Map((volunteerRoster ?? []).map((volunteer) => [volunteer.id, volunteer]));
   for (const id of event.volunteerIds ?? []) {
     const volunteer = volunteerById.get(id);
     if (!volunteer || volunteer.day !== event.day || volunteer.shiftStartMin > w.from || volunteer.shiftEndMin < w.to) return false;
