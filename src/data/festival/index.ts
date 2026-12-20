@@ -6,6 +6,7 @@ import { RESOURCES } from "./resources";
 import { SITE } from "./site";
 import { STAFF } from "./staff";
 import { VENUES } from "./venues";
+import { VOLUNTEERS } from "./volunteers";
 
 const DAYS: FestivalDay[] = DAY_DATES.map((date, index) => ({
   index,
@@ -31,6 +32,7 @@ export const FESTIVAL: Festival = {
   events: EVENTS,
   artists: ARTISTS,
   staff: STAFF,
+  volunteers: VOLUNTEERS,
   resources: RESOURCES,
   site: SITE,
 };
