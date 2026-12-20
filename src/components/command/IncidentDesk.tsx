@@ -55,7 +55,7 @@ export function IncidentDesk() {
   };
 
   return (
-    <section className="border-[3px] border-chalk bg-ink">
+    <section id="incident-desk" className="scroll-mt-6 border-[3px] border-chalk bg-ink">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b-[3px] border-chalk bg-signal p-4 text-ink sm:p-6">
         <div>
           <div className="label-mono">01 / LIVE OPERATIONS</div>
