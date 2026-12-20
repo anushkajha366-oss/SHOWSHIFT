@@ -34,7 +34,7 @@ export function createCapacityDemo(options: {
         priority: 5,
         baseCost: 40_000,
         relocationCost: options.relocationCost ?? 12_000,
-        staffIds: options.largeRoomStaffed === false ? [] : ["vol-01", "vol-02"],
+        staffIds: options.largeRoomStaffed === false ? [] : ["crew-workshop-01", "crew-workshop-02"],
         requiredStaff: 2,
         status: "scheduled",
       },

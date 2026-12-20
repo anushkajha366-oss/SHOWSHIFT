@@ -156,7 +156,7 @@ const SEEDS: EventSeed[] = [
   { n: 24, title: "Final Transmission", kind: "dj-set", venueId: S, artistId: "art-16", day: 2, time: "22:30", duration: 120, setup: 30, teardown: 20, attendance: 800, profile: "towerDj" },
 
   // ───────── ADDITIONAL VENUES · CHALLENGE DATASET EXPANSION
-  { n: 25, title: "Future Forms Workshop", kind: "showcase", venueId: P, artistId: "art-11", day: 0, time: "10:00", duration: 90, setup: 20, teardown: 15, attendance: 900, profile: "bigTopLive" },
+  { n: 25, title: "Future Forms Workshop", kind: "showcase", venueId: P, artistId: "art-11", day: 0, time: "10:00", duration: 90, setup: 20, teardown: 15, attendance: 200, profile: "bigTopLive" },
   { n: 26, title: "Arcade Afterimage", kind: "dj-set", venueId: A, artistId: "art-12", day: 0, time: "19:00", duration: 90, setup: 20, teardown: 15, attendance: 850, profile: "warehouseDj" },
   { n: 27, title: "Garden Frequencies", kind: "live-set", venueId: G, artistId: "art-02", day: 1, time: "12:00", duration: 75, setup: 20, teardown: 15, attendance: 1400, profile: "terraceAcoustic" },
   { n: 28, title: "Signal Lab: Sound Futures", kind: "showcase", venueId: L, artistId: "art-18", day: 1, time: "11:00", duration: 60, setup: 15, teardown: 15, attendance: 500, profile: "domeLive" },

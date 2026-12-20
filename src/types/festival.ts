@@ -114,7 +114,7 @@ export interface EquipmentRequirement {
 /* ------------------------------------------------------------------ events */
 
 export type EventKind = "live-set" | "dj-set" | "showcase";
-export type EventStatus = "scheduled";
+export type EventStatus = "scheduled" | "completed";
 
 export interface FestivalEvent {
   id: EventId;

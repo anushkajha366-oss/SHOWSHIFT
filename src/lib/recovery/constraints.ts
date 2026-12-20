@@ -27,10 +27,14 @@ export function validateRecoveryScenario(scenario: RecoveryScenario): RecoveryCo
       if (from < venue.openMin || to > venue.closeMin) issues.push(`${event.id}: setup/event/teardown falls outside ${venue.name} operating hours`);
     }
     if (event.staffIds.length < event.requiredStaff) issues.push(`${event.id}: requires ${event.requiredStaff} staff; assigned ${event.staffIds.length}`);
+    if ((event.volunteerIds ?? []).length < (event.minimumVolunteers ?? 0)) issues.push(`${event.id}: requires ${event.minimumVolunteers ?? 0} volunteers; assigned ${(event.volunteerIds ?? []).length}`);
     for (const volunteerId of event.volunteerIds ?? []) {
       const volunteer = volunteers.get(volunteerId);
       if (!volunteer) issues.push(`${event.id}: unknown volunteer ${volunteerId}`);
-      else if (volunteer.day !== event.day || volunteer.shiftStartMin > from || volunteer.shiftEndMin < to) issues.push(`${event.id}: volunteer ${volunteerId} is outside their shift`);
+      else {
+        if (volunteer.day !== event.day || volunteer.shiftStartMin > from || volunteer.shiftEndMin < to) issues.push(`${event.id}: volunteer ${volunteerId} is outside their shift`);
+        if ((event.requiredVolunteerRoles ?? []).length && !event.requiredVolunteerRoles!.some((role) => volunteer.roles.includes(role))) issues.push(`${event.id}: volunteer ${volunteerId} lacks a required role`);
+      }
     }
     for (const need of event.resourceNeeds ?? []) {
       const resource = resources.get(need.resourceId);
@@ -54,7 +58,7 @@ export function validateRecoveryScenario(scenario: RecoveryScenario): RecoveryCo
   }
   for (const resource of scenario.resources ?? []) {
     const demand = active.flatMap((event) => (event.resourceNeeds ?? []).filter((need) => need.resourceId === resource.id).map((need) => ({ event, quantity: need.quantity })));
-    const peak = demand.reduce((max, item) => Math.max(max, item.quantity), 0);
+    const peak = demand.reduce((max, item) => Math.max(max, demand.filter((other) => other.event.day === item.event.day && overlaps(...windowOf(other.event), ...windowOf(item.event))).reduce((sum, other) => sum + other.quantity, 0)), 0);
     if (peak > resource.quantity) issues.push(`Resource ${resource.id}: peak concurrent demand ${peak} exceeds inventory ${resource.quantity}`);
   }
   const spend = active.reduce((sum, event) => sum + event.baseCost, 0);

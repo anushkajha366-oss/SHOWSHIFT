@@ -1,7 +1,7 @@
 /** Deterministic recovery-planning contracts. Kept separate from the live festival UI model. */
 export type RecoveryEventStatus = "scheduled" | "completed" | "moved" | "cancelled";
 export type Disruption =
-  | { id: string; order: number; type: "speaker-cancelled"; artistId: string; reason: string }
+  | { id: string; order: number; type: "speaker-cancelled"; artistId: string; affectedEventIds?: string[]; reason: string }
   | { id: string; order: number; type: "venue-closed"; venueId: string; reason: string }
   | { id: string; order: number; type: "sponsor-withdrawn"; amount: number; reason: string };
 
@@ -28,10 +28,14 @@ export interface RecoveryEvent {
   priority: number;
   baseCost: number;
   relocationCost: number;
+  /** Cumulative relocation spend across every successful move in this replay. */
+  relocationSpend?: number;
   staffIds: string[];
   requiredStaff: number;
   resourceNeeds?: Array<{ resourceId: string; quantity: number }>;
   volunteerIds?: string[];
+  minimumVolunteers?: number;
+  requiredVolunteerRoles?: string[];
   /** Optional allowed start-time window for deterministic rescheduling. */
   earliestStartMin?: number;
   latestStartMin?: number;
@@ -61,7 +65,7 @@ export interface RecoveryChange {
   sequence: number;
   disruptionId: string;
   eventId?: string;
-  action: "kept" | "moved" | "cancelled" | "budget-revised";
+  action: "kept" | "moved" | "cancelled" | "budget-revised" | "cost-released";
   fromVenueId?: string;
   toVenueId?: string;
   fromStartMin?: number;

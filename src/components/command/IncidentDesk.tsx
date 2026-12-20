@@ -60,7 +60,7 @@ export function IncidentDesk() {
         <div>
           <div className="label-mono">01 / LIVE OPERATIONS</div>
           <h2 className="mt-1 font-display text-5xl leading-[0.85] sm:text-6xl">Incident desk</h2>
-          <p className="mt-2 max-w-xl text-sm">Register venue closures. SHOWSHIFT immediately marks affected venues unavailable across the command centre and site map.</p>
+          <p className="mt-2 max-w-xl text-sm">Register venue closures. SHOWSHIFT marks affected venues unavailable and generates a proposed festival-wide recovery plan for operator review.</p>
         </div>
         <div className="border-[3px] border-ink bg-volt px-3 py-2">
           <div className="label-mono">ACTIVE INCIDENTS</div>
@@ -120,7 +120,7 @@ export function IncidentDesk() {
           <button type="submit" disabled={selected.length === 0} className="flex w-full items-center justify-between border-[3px] border-volt bg-volt px-4 py-3 font-display text-2xl text-ink transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40">
             REGISTER CLOSURE <span>↗</span>
           </button>
-          <p className="label-mono text-[0.58rem] text-chalk/45">This records the incident and changes venue availability. It does not yet reschedule affected events — recovery planning is the next phase.</p>
+          <p className="label-mono text-[0.58rem] text-chalk/45">This records the incident and updates venue availability. The recovery panel proposes moves and cancellations; operators must review the plan before applying any schedule changes.</p>
         </form>
 
         <div className="p-4 sm:p-6">
