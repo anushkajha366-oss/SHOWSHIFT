@@ -134,7 +134,33 @@ export default function CommandPage() {
           <nav aria-label="Command centre sections" className="sticky top-14 z-30 -mx-4 border-y-[3px] border-chalk bg-ink px-4 py-2 sm:-mx-8 sm:px-8 lg:top-0 lg:-mx-10 lg:px-10">
             <div className="label-mono mb-1 text-chalk/45">COMMAND CENTRE INDEX · JUMP TO A WORKSPACE</div>
             <div className="flex gap-2 overflow-x-auto pb-1">
-              {[["overview","01 OVERVIEW"],["programme","02 PROGRAMME"],["site","03 SITE MAP"],["activity","04 ACTIVITY"],["resources","05 RESOURCES"],["live-recovery","06 LIVE RECOVERY"],["official-replay","07 OFFICIAL REPLAY"],["incident-desk","08 INCIDENT DESK"]].map(([id,label]) => <a key={id} href={`#${id}`} className="shrink-0 border border-chalk/35 px-3 py-2 label-mono text-[0.62rem] text-chalk transition-colors hover:border-volt hover:bg-volt hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-volt">{label}</a>)}
+              {[
+                ["overview", "01 OVERVIEW"],
+                ["programme", "02 PROGRAMME"],
+                ["site", "03 SITE MAP"],
+                ["activity", "04 ACTIVITY"],
+                ["resources", "05 RESOURCES"],
+                ["live-recovery", "06 LIVE RECOVERY"],
+                ["official-replay", "07 OFFICIAL REPLAY"],
+                ["incident-desk", "08 INCIDENT DESK"],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    const target = document.getElementById(id);
+                    if (!target) {
+                      console.error(`SHOWSHIFT: workspace target #${id} was not found.`);
+                      return;
+                    }
+                    const top = target.getBoundingClientRect().top + window.scrollY - 88;
+                    window.scrollTo({ top, behavior: "smooth" });
+                  }}
+                  className="shrink-0 border-2 border-cobalt bg-cobalt px-3 py-2 label-mono text-[0.62rem] font-semibold text-chalk shadow-[3px_3px_0_0_#F4EFE6] transition-all hover:-translate-y-0.5 hover:border-rose hover:bg-rose hover:text-ink hover:shadow-[4px_4px_0_0_#F4EFE6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-volt"
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </nav>
           {/* ───────────── KPI WALL ───────────── */}
@@ -235,13 +261,13 @@ export default function CommandPage() {
           </section>
 
           {/* ───────────── ACTIVITY ───────────── */}
-          <section>
+          <section id="activity" className="scroll-mt-24">
             <SectionHeading index="04" title="Festival activity" note="PROGRAMME · AUDIENCE · CREW" />
             <ActivityOverview festival={festival} />
           </section>
 
           {/* ───────────── RESOURCES ───────────── */}
-          <section>
+          <section id="resources" className="scroll-mt-24">
             <SectionHeading index="05" title="Available resources" note={`${stats.resourceTypes} INVENTORY LINES`} />
             <ResourceOverview festival={festival} />
           </section>
