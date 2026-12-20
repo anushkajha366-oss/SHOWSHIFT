@@ -84,6 +84,20 @@ function EventMarker({
 
 /* ---------------------------------------------------------------- venue node */
 
+// Spread HTML callouts around the 3D site instead of stacking them over venue models.
+const LABEL_OFFSETS: Record<string, [number, number, number]> = {
+  "ven-foundry": [0, 4.2, -1],
+  "ven-cobalt": [-8, 4.8, -3],
+  "ven-warehouse": [8, 4.8, -3],
+  "ven-terrace": [-8, 5.2, 4],
+  "ven-bigtop": [0, 6.5, 8],
+  "ven-signal": [8, 5.2, 4],
+  "ven-pulse": [-10, 6.2, -8],
+  "ven-arcade": [10, 6.2, -8],
+  "ven-garden": [-10, 6.5, 9],
+  "ven-lab": [10, 6.5, 9],
+};
+
 export function VenueNode({
   venue,
   festival,
@@ -125,6 +139,7 @@ export function VenueNode({
 
   const rotationY = facingHub(festival, venue.position);
   const markerY = top + 1.3;
+  const labelOffset = LABEL_OFFSETS[venue.id] ?? [0, 4.5, 0];
 
   return (
     <group position={[venue.position.x, 0, venue.position.z]}>
@@ -190,7 +205,7 @@ export function VenueNode({
       ))}
 
       {/* label */}
-      <Html position={[0, markerY + 1.9, 0]} center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
+      <Html position={[labelOffset[0], markerY + labelOffset[1], labelOffset[2]]} center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
         <button
           data-scene-ui
           tabIndex={interactive ? 0 : -1}
