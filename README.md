@@ -1,63 +1,49 @@
 # SHOWSHIFT
 
-**WHEN PLANS BREAK. WE REBUILD.**
+**When plans break, we rebuild.**
 
-SHOWSHIFT is a festival operations and disruption-recovery planner built for the Klymb AI Hackathon 2026 crisis-management challenge. It combines an interactive 3D festival site, an operational command centre, incident management, and a deterministic recovery engine.
+SHOWSHIFT is a festival operations and disruption-recovery planner. It combines an interactive 3D festival site, an operations command centre, incident management, and a deterministic recovery engine that rebuilds the schedule when speakers cancel, venues close, and sponsors withdraw.
 
-<https://showshift.vercel.app/>
+Built for the Klymb AI Hackathon 2026, Problem 3 (Crisis Manager).
 
-**Live demo:** [showshift.vercel.app](https://showshift.vercel.app/)  
-**Source code:** [anushkajha366-oss/SHOWSHIFT](https://github.com/anushkajha366-oss/SHOWSHIFT)  
-**AI assistance log:** [PROMPTS.md](./PROMPTS.md)
+**Live demo:** [showshift.vercel.app](https://showshift.vercel.app/)
 
-## Product walkthrough
+## Screenshots
 
-1. Open the live demo and explore the festival landing page.
-2. Select **Enter Command Centre** to open the operations workspace.
-3. Explore the programme, site map, activity, resource view, and incident desk.
-4. Open **Official Scenario Replay** to inspect the cumulative disruption stages and compare schedule, budget, resource, and change-log outcomes.
-5. Use **Live Recovery** and the incident desk to register venue incidents and inspect proposed recovery decisions.
+<img width="1902" height="905" alt="image" src="https://github.com/user-attachments/assets/85c64a95-5908-4891-83db-9e65a81e29de" />
+<img width="1917" height="903" alt="image" src="https://github.com/user-attachments/assets/bd63f87a-6528-4716-8bc8-1f385be3ee60" />
+<img width="1917" height="907" alt="image" src="https://github.com/user-attachments/assets/8336a3fb-9794-400d-a69a-fd138a8f61b8" />
+<img width="1906" height="910" alt="image" src="https://github.com/user-attachments/assets/bed54cc4-09f2-4c44-a4ea-239e8561fb43" />
+<img width="1892" height="911" alt="image" src="https://github.com/user-attachments/assets/bf6233f3-5baf-4fae-8452-f1beaf2123a5" />
+<img width="1762" height="910" alt="image" src="https://github.com/user-attachments/assets/0ebea192-ea4c-4223-b25e-b8cbd2656303" />
 
-The official replay and live incident workflow are separate scenarios. Their budgets and outputs should not be treated as one continuous run.
 
-## Challenge scenario
+## The challenge
 
-The demonstration dataset models:
-
-- 5,000 festival attendees (festival-wide scenario scale)
-- 50 synthetic volunteers with role, day, and shift availability
-- 10 venues with capacities and operating windows
-- 30 events with priorities, attendance, timings, staffing, equipment, and costs
-- 32 specialist staff
-- An initial available budget of INR 5,00,000
-
-The 5,000 figure is the overall festival scale; event-level attendance is modelled separately. Volunteer and staff records are synthetic demonstration data, not real staffing commitments.
+A festival plan depends on venue capacity, operating hours, staff, volunteers, equipment, and budget. When several things break in sequence, the plan must be rebuilt quickly, stay valid under every constraint, and show why each change was made.
 
 ## What SHOWSHIFT does
 
-1. Loads the festival timetable, venue capacities and operating hours, event priorities, volunteer shifts, specialist staff, resource inventory, and available budget.
-2. Validates the baseline plan for venue capacity, operating hours, time conflicts, staffing, volunteer availability, and concurrent equipment demand.
-3. Applies ordered disruptions: a speaker cancellation, two venue closures, and a sponsor withdrawal.
-4. Rebuilds upcoming event assignments while keeping completed events fixed.
-5. Evaluates alternative venues and slots against hard constraints. An event is not treated as feasible when its capacity, staffing, timing, resource, or budget requirements are not met.
-6. Explains moves and cancellations and records a chronological change log, costs, remaining funds, and unassigned volunteers.
-7. Includes an interactive workshop recovery sandbox for the 200-person workshop: the 120-seat room is rejected; the 220-seat room is used only when open, staffed, and affordable.
+- Loads the timetable, venue capacities and hours, event priorities, volunteer shifts, specialist staff, equipment, and budget.
+- Validates the baseline plan for capacity, operating hours, time conflicts, staffing, volunteer availability, and concurrent equipment demand.
+- Applies ordered disruptions: a speaker cancellation, two venue closures, and a sponsor withdrawal.
+- Rebuilds upcoming events while keeping completed events fixed.
+- Tests alternative venues and slots against hard constraints. An event is feasible only if its capacity, staffing, timing, resource, and budget requirements are all met.
+- Explains every move and cancellation, with a chronological change log, costs, remaining funds, and unassigned volunteers.
 
-## Official disruption replay
+## Official scenario replay
 
-The built-in ordered replay applies:
+Disruptions are applied in this order:
 
-- Speaker cancellation
-- Rose Terrace closure
-- Cobalt Dome closure
-- Sponsor withdrawal of INR 1,50,000, reducing the budget from INR 5,00,000 to INR 3,50,000
-
-The tested deterministic replay snapshot reports:
+1. Speaker cancellation
+2. Rose Terrace closure
+3. Cobalt Dome closure
+4. Sponsor withdrawal of INR 1,50,000
 
 | Metric | Result |
-|---|---:|
+|---|---|
 | Starting budget | INR 5,00,000 |
-| Revised budget after sponsor withdrawal | INR 3,50,000 |
+| Budget after sponsor withdrawal | INR 3,50,000 |
 | Final planned spend | INR 3,42,500 |
 | Remaining budget | INR 7,500 |
 | Final constraint issues | 0 |
@@ -65,68 +51,64 @@ The tested deterministic replay snapshot reports:
 | Events cancelled | 11 |
 | Unassigned volunteers | 34 |
 
-These results are derived from the included demonstration dataset and illustrative cost assumptions. They are not organiser-provided operational prices or a guarantee of outcomes on unseen cases.
+## Workshop recovery sandbox
 
-## Technology
+An interactive scenario for the 200-person workshop. The 120-seat room is rejected on capacity. The 220-seat room is used only when it is open, staffed, and affordable.
 
-- React 19 and TypeScript
-- Vite
-- Tailwind CSS
-- Three.js, React Three Fiber, and Drei
-- React Router
+## Using the app
+
+1. Open the [live demo](https://showshift.vercel.app/) and select **Enter Command Centre**.
+2. Explore the programme, site map, activity, resources, and incident desk.
+3. Open **Official Scenario Replay** to step through the disruptions and compare schedule, budget, resources, and change log.
+4. Use **Live Recovery** and the incident desk to register a venue incident and review the proposed recovery.
+
+The official replay and the live incident workflow are separate scenarios. Their budgets and outputs are not one continuous run.
+
+## Demo dataset
+
+- 5,000 attendees (festival-wide scale; event-level attendance is modelled separately)
+- 10 venues with capacities and operating windows
+- 30 events with priorities, attendance, timings, staffing, equipment, and costs
+- 50 synthetic volunteers with role, day, and shift availability
+- 32 specialist staff
+- Initial budget of INR 5,00,000
+
+## Tech stack
+
+React 19, TypeScript, Vite, Tailwind CSS, Three.js, React Three Fiber, Drei, React Router
 
 ## Run locally
 
-**Requirements:** Node.js and npm.
-
-Clone the repository and install dependencies:
+Requires Node.js and npm.
 
 ```bash
 git clone https://github.com/anushkajha366-oss/SHOWSHIFT.git
 cd SHOWSHIFT
 npm install
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Create a production build:
+Build for production with `npm run build`, and serve the build with `npm run preview`.
 
-```bash
-npm run build
-```
+## Codebase
 
-Preview the production build:
+| Path | Purpose |
+|---|---|
+| `src/data/festival/` | Festival dataset: venues, events, artists, staff, resources |
+| `src/lib/validation.ts` | Baseline validation |
+| `src/lib/recovery/` | Recovery adapter, engine, constraints, result types |
+| `src/components/command/OfficialScenarioWorkbench.tsx` | Ordered replay, final schedule, change log |
+| `src/components/command/RecoveryWorkbench.tsx` | Workshop recovery sandbox |
+| `src/pages/Command.tsx` | Command centre and incident/recovery interface |
+| `src/components/festival/` | 3D festival site |
 
-```bash
-npm run preview
-```
+## Assumptions
 
-## Main areas of the codebase
+- The festival is fictional. Volunteer and staff records are synthetic demonstration data, not real staffing commitments.
+- Costs are illustrative modelling estimates used to compare feasible alternatives. They are not organiser-provided prices.
+- Replay results come from the included dataset and are not a guarantee on unseen cases.
+- The engine's hard-constraint checks are separate from the organiser's published judging score.
 
-- `src/data/festival/` — festival dataset (venues, events, artists, staff, resources)
-- `src/lib/validation.ts` — baseline festival validation
-- `src/lib/recovery/` — recovery scenario adapter, engine, constraints, and result types
-- `src/components/command/OfficialScenarioWorkbench.tsx` — ordered challenge replay and final schedule/change log
-- `src/components/command/RecoveryWorkbench.tsx` — interactive workshop recovery sandbox
-- `src/pages/Command.tsx` — command centre and incident/recovery interface
-- `src/components/festival/` — festival site visualisation
+## Deployment
 
-## Cost and data assumptions
-
-The festival is fictional. Costs used by the recovery planner are illustrative modelling estimates for comparing feasible alternatives, not quotes, invoices, or prices supplied by the hackathon organiser. The synthetic roster and timetable are demonstration inputs. The recovery engine's hard-constraint checks are separate from the organiser's published judging score.
-
-## AI assistance
-
-See [PROMPTS.md](./PROMPTS.md) for a consolidated record of AI-assisted planning, implementation, debugging, and validation. The log describes prompt objectives and iteration themes; it is not presented as a verbatim export of every chat.
-
-## Repository and deployment
-
-- **Live application:** [https://showshift.vercel.app/](https://showshift.vercel.app/)
-- **Public source repository:** [https://github.com/anushkajha366-oss/SHOWSHIFT](https://github.com/anushkajha366-oss/SHOWSHIFT)
-- **AI assistance and iteration log:** [PROMPTS.md](./PROMPTS.md)
-
-The live application is deployed from the repository's `main` branch. For judging, use the live URL above and the public repository to inspect the running product and its source.
+Deployed from the `main` branch to [showshift.vercel.app](https://showshift.vercel.app/).
