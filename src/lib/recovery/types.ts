@@ -28,6 +28,8 @@ export interface RecoveryEvent {
   priority: number;
   baseCost: number;
   relocationCost: number;
+  /** Cumulative relocation spend across every successful move in this replay. */
+  relocationSpend?: number;
   staffIds: string[];
   requiredStaff: number;
   resourceNeeds?: Array<{ resourceId: string; quantity: number }>;
