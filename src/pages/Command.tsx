@@ -38,7 +38,7 @@ export default function CommandPage() {
           <div className="relative grid lg:grid-cols-[1fr_minmax(20rem,26rem)]">
             <div className="p-4 sm:p-8 lg:p-10">
               <SectionTag index="01" className="text-chalk/70">
-                Command centre · pre-incident baseline
+                Command centre · incident response
               </SectionTag>
               <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-2">
                 <h1 className="font-display text-[clamp(5.5rem,17vw,15rem)] leading-[0.8] tracking-tight">
