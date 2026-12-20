@@ -33,10 +33,6 @@ export function createFestivalRecoveryScenario(
     const dayDate = festival.days[event.day]?.date;
     const startMin = dayDate ? Math.round((toEpochMin(event.start) - dateToEpochMin(dayDate)) % 1440) : 0;
     const staffIds = [...event.staffIds];
-    const assignedVolunteers = volunteers
-      .filter((volunteer) => volunteer.day === event.day && volunteer.shiftStartMin <= startMin - event.setupMinutes && volunteer.shiftEndMin >= startMin + event.durationMinutes + event.teardownMinutes)
-      .slice(0, 2)
-      .map((volunteer) => volunteer.id);
     // These transparent planning estimates are placeholders pending organiser cost data.
     const baseCost = 8_000 + event.expectedAttendance * 2;
     return {
@@ -56,13 +52,29 @@ export function createFestivalRecoveryScenario(
       staffIds,
       requiredStaff: staffIds.length,
       resourceNeeds: event.equipment.map((item) => ({ resourceId: item.resourceId, quantity: item.quantity })),
-      volunteerIds: assignedVolunteers,
+      volunteerIds: [],
       earliestStartMin: Math.max(0, startMin - 60),
       latestStartMin: Math.min(1439, startMin + 60),
       slotStepMinutes: 15,
       status: "scheduled",
     };
   });
+  // Greedily allocate two distinct volunteers per event without overlapping shifts.
+  const volunteerBookings = new Map<string, Array<{ day: number; from: number; to: number }>>();
+  for (const event of [...events].sort((a, b) => a.day - b.day || a.startMin - b.startMin)) {
+    const from = event.startMin - event.setupMin;
+    const to = event.startMin + event.durationMin + event.teardownMin;
+    const available = volunteers.filter((volunteer) => {
+      if (volunteer.day !== event.day || volunteer.shiftStartMin > from || volunteer.shiftEndMin < to) return false;
+      return !(volunteerBookings.get(volunteer.id) ?? []).some((booking) => booking.day === event.day && from < booking.to && booking.from < to);
+    }).slice(0, 2);
+    event.volunteerIds = available.map((volunteer) => volunteer.id);
+    for (const volunteer of available) {
+      const bookings = volunteerBookings.get(volunteer.id) ?? [];
+      bookings.push({ day: event.day, from, to });
+      volunteerBookings.set(volunteer.id, bookings);
+    }
+  }
   const disruptions: Disruption[] = active.flatMap((incident, index) => incident.affectedVenueIds.map((venueId, venueIndex) => ({
     id: `${incident.id}-${venueId}`,
     order: index * 10 + venueIndex + 1,
