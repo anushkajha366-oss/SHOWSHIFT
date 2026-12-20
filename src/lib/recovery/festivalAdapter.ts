@@ -34,7 +34,7 @@ export function createFestivalRecoveryScenario(
     const startMin = dayDate ? Math.round((toEpochMin(event.start) - dateToEpochMin(dayDate)) % 1440) : 0;
     // The expansion venues do not have a dedicated home-venue crew in the source roster.
     // Assign the two cross-site medical specialists as a documented fallback crew rather than emitting 0/0.
-    const staffIds = event.staffIds.length ? [...event.staffIds] : festival.staff.slice(-2).map((member) => member.id);
+    const staffIds = event.staffIds.length ? [...event.staffIds] : festival.staff.slice(-4, -2).map((member) => member.id);
     // These transparent planning estimates are placeholders pending organiser cost data.
     const baseCost = 8_000 + event.expectedAttendance * 2;
     return {
