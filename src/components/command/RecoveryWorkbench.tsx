@@ -60,7 +60,7 @@ export function RecoveryWorkbench() {
           <div className="border-2 border-chalk/25 p-4">
             <div className="label-mono text-chalk/45">WORKSHOP STATUS</div>
             <div className={`mt-1 font-display text-4xl ${cancelled ? "text-signal" : "text-volt"}`}>{cancelled ? "CANCELLED" : moved ? "RELOCATED" : "UNCHANGED"}</div>
-            <div className="mt-2 text-sm text-chalk/70">{cancelled ? `No eligible replacement met the hard constraints and budget. ${room220Closed ? "Replacement Room B was explicitly excluded because it is closed; Replacement Room A failed the 200-seat capacity requirement." : "The available replacements failed the capacity, staffing or budget checks."}` : moved ? `Assigned to ${venueName}.` : "No venue closure has been applied."}</div>
+            <div className="mt-2 text-sm text-chalk/70">{cancelled ? cancellationExplanation : moved ? `Assigned to ${venueName}.` : "No venue closure has been applied."}</div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Metric label="REVISED BUDGET" value={`₹${result.budget.toLocaleString("en-IN")}`} />
