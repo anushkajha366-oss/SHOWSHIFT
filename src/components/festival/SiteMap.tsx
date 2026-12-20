@@ -128,7 +128,6 @@ export function SiteMap({
   const onPointerDown = (e: React.PointerEvent) => {
     if (!interactive) return;
     drag.current = { px: e.clientX, py: e.clientY, moved: 0 };
-    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
