@@ -13,7 +13,8 @@ export function RecoveryWorkbench() {
   const event = result.events[0];
   const moved = event?.status === "moved";
   const cancelled = event?.status === "cancelled";
-  const venueName = moved ? (event.venueId === "room-220" ? "Replacement Room B · 220 seats" : event.venueId) : "Original Workshop Hall";
+  const venueName = moved ? (event.venueId === "room-220" ? "Replacement Room B · 220 seats" : event.venueId === "room-120" ? "Replacement Room A · 120 seats" : event.venueId) : "Original Workshop Hall";
+  const replacementState = room220Closed ? "CLOSED · EXCLUDED FROM SEARCH" : "OPEN · ELIGIBLE IF OTHER CONSTRAINTS PASS";
 
   return (
     <section className="border-[3px] border-chalk bg-ink">
@@ -29,7 +30,7 @@ export function RecoveryWorkbench() {
         <div className="space-y-4 border-b-[3px] border-chalk p-4 sm:p-6 lg:border-b-0 lg:border-r-[3px]">
           <div className="label-mono text-chalk/55">SCENARIO CONTROLS</div>
           <label className="flex cursor-pointer items-center justify-between gap-3 border-2 border-chalk/25 p-3">
-            <span><span className="block font-display text-xl">220-seat room closed</span><span className="label-mono text-[0.58rem] text-chalk/50">Test unavailable replacement</span></span>
+            <span><span className="block font-display text-xl">220-seat room closed</span><span className="label-mono text-[0.58rem] text-chalk/50">{room220Closed ? "CLOSED · ENGINE MUST REJECT" : "OPEN · AVAILABLE FOR TEST"}</span></span>
             <input type="checkbox" checked={room220Closed} onChange={(e) => setRoom220Closed(e.target.checked)} className="h-5 w-5 accent-[#E6FF50]" />
           </label>
           <label className="flex cursor-pointer items-center justify-between gap-3 border-2 border-chalk/25 p-3">
@@ -42,6 +43,7 @@ export function RecoveryWorkbench() {
             <span className="label-mono text-[0.58rem] text-chalk/50">ILLUSTRATIVE TEST INPUT · NOT OFFICIAL PRICING</span>
           </label>
           <div className="border-l-4 border-signal bg-signal/10 p-3 text-sm text-chalk/75">The 120-seat room is never accepted for a 200-person workshop. If no feasible replacement exists, the event is cancelled with a reason.</div>
+          <div className="border border-chalk/25 p-3"><div className="label-mono text-[0.58rem] text-chalk/45">REPLACEMENT ROOM B · LIVE AVAILABILITY</div><div className={`mt-1 font-display text-lg ${room220Closed ? "text-signal" : "text-volt"}`}>{replacementState}</div></div>
         </div>
         <div className="space-y-4 p-4 sm:p-6">
           <div className="flex items-center justify-between gap-2">
@@ -51,7 +53,7 @@ export function RecoveryWorkbench() {
           <div className="border-2 border-chalk/25 p-4">
             <div className="label-mono text-chalk/45">WORKSHOP STATUS</div>
             <div className={`mt-1 font-display text-4xl ${cancelled ? "text-signal" : "text-volt"}`}>{cancelled ? "CANCELLED" : moved ? "RELOCATED" : "UNCHANGED"}</div>
-            <div className="mt-2 text-sm text-chalk/70">{cancelled ? "No eligible replacement met the hard constraints and budget." : moved ? `Assigned to ${venueName}.` : "No venue closure has been applied."}</div>
+            <div className="mt-2 text-sm text-chalk/70">{cancelled ? `No eligible replacement met the hard constraints and budget. ${room220Closed ? "Replacement Room B was explicitly excluded because it is closed; Replacement Room A failed the 200-seat capacity requirement." : "The available replacements failed the capacity, staffing or budget checks."}` : moved ? `Assigned to ${venueName}.` : "No venue closure has been applied."}</div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Metric label="REVISED BUDGET" value={`₹${result.budget.toLocaleString("en-IN")}`} />
