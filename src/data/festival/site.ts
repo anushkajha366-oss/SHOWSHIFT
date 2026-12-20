@@ -19,5 +19,9 @@ export const SITE: SiteLayout = {
     { id: "path-warehouse-signal", from: "ven-warehouse", to: "ven-signal", kind: "link", lengthMetres: 260 },
     { id: "path-terrace-bigtop", from: "ven-terrace", to: "ven-bigtop", kind: "link", lengthMetres: 230 },
     { id: "path-bigtop-signal", from: "ven-bigtop", to: "ven-signal", kind: "link", lengthMetres: 225 },
+    { id: "path-hub-pulse", from: "hub-plaza", to: "ven-pulse", kind: "main", lengthMetres: 250 },
+    { id: "path-hub-arcade", from: "hub-plaza", to: "ven-arcade", kind: "main", lengthMetres: 255 },
+    { id: "path-hub-garden", from: "hub-plaza", to: "ven-garden", kind: "main", lengthMetres: 245 },
+    { id: "path-hub-lab", from: "hub-plaza", to: "ven-lab", kind: "main", lengthMetres: 260 },
   ],
 };

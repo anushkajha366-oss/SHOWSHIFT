@@ -15,12 +15,12 @@ const FestivalScene = lazy(() => import("@/components/festival/scene/FestivalSce
 
 type Mode = "3d" | "2d";
 
-function SceneLoading() {
+function SceneLoading({ venueCount, pathCount, eventCount }: { venueCount: number; pathCount: number; eventCount: number }) {
   return (
     <div className="absolute inset-0 grid place-items-center bg-ink">
       <div className="text-center">
         <div className="font-display text-6xl text-volt animate-blink">LOADING SITE</div>
-        <div className="label-mono mt-2 text-chalk/60">BUILDING 6 VENUES · 12 PATHS · 24 MARKERS</div>
+        <div className="label-mono mt-2 text-chalk/60">BUILDING {venueCount} VENUES · {pathCount} PATHS · {eventCount} EVENTS</div>
       </div>
     </div>
   );
@@ -31,6 +31,7 @@ export default function FestivalPage() {
   const webgl = useWebGLSupport();
   const [mode, setMode] = useState<Mode>(webgl ? "3d" : "2d");
   const [sceneFailed, setSceneFailed] = useState(false);
+  const [sceneAttempt, setSceneAttempt] = useState(0);
   const api3d = useRef<ViewApi>(null);
   const api2d = useRef<ViewApi>(null);
 
@@ -64,14 +65,20 @@ export default function FestivalPage() {
           <div className="ml-auto flex items-stretch border-l-[3px] border-chalk">
             <div className="flex" role="tablist" aria-label="View mode">
               {(["3d", "2d"] as const).map((m) => {
-                const disabled = m === "3d" && (!webgl || sceneFailed);
+                const disabled = m === "3d" && !webgl;
                 return (
                   <button
                     key={m}
                     role="tab"
                     aria-selected={effectiveMode === m}
                     disabled={disabled}
-                    onClick={() => setMode(m)}
+                    onClick={() => {
+                      if (m === "3d" && sceneFailed) {
+                        setSceneFailed(false);
+                        setSceneAttempt((attempt) => attempt + 1);
+                      }
+                      setMode(m);
+                    }}
                     className={cn(
                       "font-display px-4 text-2xl tracking-wide transition-colors sm:px-6",
                       effectiveMode === m ? "bg-volt text-ink" : "hover:bg-chalk hover:text-ink",
@@ -94,8 +101,9 @@ export default function FestivalPage() {
         {/* viewport */}
         <div className="relative min-h-0 flex-1 overflow-hidden bg-ink">
           {effectiveMode === "3d" ? (
-            <Suspense fallback={<SceneLoading />}>
+            <Suspense fallback={<SceneLoading venueCount={festival.venues.length} pathCount={festival.site.paths.length} eventCount={festival.events.length} />}>
               <FestivalScene
+                key={sceneAttempt}
                 className="absolute inset-0"
                 festival={festival}
                 selectedVenueId={selectedVenueId}
@@ -123,7 +131,7 @@ export default function FestivalPage() {
           {(!webgl || sceneFailed) && (
             <div className="absolute left-1/2 top-3 z-20 -translate-x-1/2 border-[3px] border-ink bg-signal px-3 py-1.5 text-ink">
               <span className="label-mono">
-                {sceneFailed ? "3D CONTEXT LOST" : "WEBGL UNAVAILABLE"} — SHOWING 2D SITE PLAN
+                {sceneFailed ? "3D CONTEXT LOST · SELECT 3D WORLD TO RETRY" : "WEBGL UNAVAILABLE"} — SHOWING 2D SITE PLAN
               </span>
             </div>
           )}

@@ -84,6 +84,20 @@ function EventMarker({
 
 /* ---------------------------------------------------------------- venue node */
 
+// Spread HTML callouts around the 3D site instead of stacking them over venue models.
+const LABEL_OFFSETS: Record<string, [number, number, number]> = {
+  "ven-foundry": [0, 4.2, -1],
+  "ven-cobalt": [-8, 4.8, -3],
+  "ven-warehouse": [8, 4.8, -3],
+  "ven-terrace": [-8, 5.2, 4],
+  "ven-bigtop": [0, 6.5, 8],
+  "ven-signal": [8, 5.2, 4],
+  "ven-pulse": [-10, 6.2, -8],
+  "ven-arcade": [10, 6.2, -8],
+  "ven-garden": [-10, 6.5, 9],
+  "ven-lab": [10, 6.5, 9],
+};
+
 export function VenueNode({
   venue,
   festival,
@@ -125,6 +139,7 @@ export function VenueNode({
 
   const rotationY = facingHub(festival, venue.position);
   const markerY = top + 1.3;
+  const labelOffset = LABEL_OFFSETS[venue.id] ?? [0, 4.5, 0];
 
   return (
     <group position={[venue.position.x, 0, venue.position.z]}>
@@ -189,31 +204,30 @@ export function VenueNode({
         />
       ))}
 
-      {/* label */}
-      <Html position={[0, markerY + 1.9, 0]} center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
-        <button
-          data-scene-ui
-          tabIndex={interactive ? 0 : -1}
-          onClick={() => interactive && onSelect(venue.id)}
-          className="flex items-stretch border-[3px] border-ink text-left shadow-[5px_5px_0_0_rgba(23,23,29,0.9)] transition-transform hover:-translate-y-0.5"
-          style={{
-            pointerEvents: interactive ? "auto" : "none",
-            background: venue.status === "closed" ? PALETTE.signal : selected ? PALETTE.volt : PALETTE.chalk,
-            color: PALETTE.ink,
-            transform: selected ? "scale(1.08)" : undefined,
-          }}
-        >
-          <span className="grid w-9 place-items-center font-display text-xl" style={{ background: meta.color, color: meta.onColor }}>
-            {venue.code}
-          </span>
-          <span className="px-2 py-1">
-            <span className="block whitespace-nowrap font-display text-lg leading-none tracking-wide">{venue.name}</span>
-            <span className="label-mono block whitespace-nowrap text-[0.58rem] opacity-70">
-              {venue.status === "closed" ? "CLOSED · INCIDENT" : `CAP ${formatNumber(venue.capacity)} · ${events.length} SETS`}
+      {/* Keep the 3D world visually clean: show a venue callout only for the
+          currently selected or hovered venue. The fixed legend lists all ten. */}
+      {(selected || hover) && (
+        <Html position={[0, markerY + 2.2, 0]} center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
+          <div
+            data-scene-ui
+            className="flex items-stretch border-[3px] border-ink text-left shadow-[5px_5px_0_0_rgba(23,23,29,0.9)]"
+            style={{
+              background: venue.status === "closed" ? PALETTE.signal : selected ? PALETTE.volt : PALETTE.chalk,
+              color: PALETTE.ink,
+            }}
+          >
+            <span className="grid w-9 place-items-center font-display text-xl" style={{ background: meta.color, color: meta.onColor }}>
+              {venue.code}
             </span>
-          </span>
-        </button>
-      </Html>
+            <span className="px-2 py-1">
+              <span className="block whitespace-nowrap font-display text-lg leading-none tracking-wide">{venue.name}</span>
+              <span className="label-mono block whitespace-nowrap text-[0.58rem] opacity-70">
+                {venue.status === "closed" ? "CLOSED · INCIDENT" : `CAP ${formatNumber(venue.capacity)} · ${events.length} SETS`}
+              </span>
+            </span>
+          </div>
+        </Html>
+      )}
     </group>
   );
 }

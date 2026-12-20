@@ -27,3 +27,10 @@ npm run build
 - Centralised festival data for venues, events, artists, staff and resources
 
 This repository contains the current foundation build. Incident simulation and automated recovery functionality are planned as subsequent development stages.
+
+
+## Challenge dataset
+
+The current festival source of truth contains **10 venues**, **30 scheduled events**, **50 volunteers** across three festival days, **32 specialist staff**, and the existing resource inventory. Venue and event counts are derived from the operational data files; the Command Centre reports the volunteer roster separately from specialist crew.
+
+The 50-person volunteer roster is synthetic demonstration data with day and shift windows. It is not a real staffing commitment. Recovery decisions must still validate availability and avoid double-booking.

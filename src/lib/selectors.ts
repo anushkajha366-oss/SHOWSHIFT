@@ -59,6 +59,7 @@ export interface FestivalStats {
   events: number;
   artists: number;
   staff: number;
+  volunteers: number;
   resourceTypes: number;
   resourceUnits: number;
   totalCapacity: number;
@@ -73,6 +74,7 @@ export function getFestivalStats(f: Festival): FestivalStats {
     events: f.events.length,
     artists: f.artists.length,
     staff: f.staff.length,
+    volunteers: f.volunteers?.length ?? 0,
     resourceTypes: f.resources.length,
     resourceUnits: f.resources.reduce((n, r) => n + r.totalQuantity, 0),
     totalCapacity: f.venues.reduce((n, v) => n + v.capacity, 0),

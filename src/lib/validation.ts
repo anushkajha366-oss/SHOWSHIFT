@@ -2,6 +2,8 @@ import type { Festival } from "@/types/festival";
 import { dateToEpochMin, toEpochMin } from "@/lib/time";
 import { getIndex, getResourceLines } from "@/lib/selectors";
 
+const idxVenueExists = (festival: Festival, venueId: string) => festival.venues.some((venue) => venue.id === venueId);
+
 export interface ValidationReport {
   ok: boolean;
   checks: number;
@@ -28,6 +30,15 @@ export function validateFestival(f: Festival): ValidationReport {
   uniq("artist", f.artists.map((v) => v.id));
   uniq("staff", f.staff.map((v) => v.id));
   uniq("resource", f.resources.map((v) => v.id));
+  uniq("volunteer", (f.volunteers ?? []).map((v) => v.id));
+  check(f.venues.length === 10, `Challenge dataset requires 10 venues; found ${f.venues.length}`);
+  check(f.events.length === 30, `Challenge dataset requires 30 events; found ${f.events.length}`);
+  check((f.volunteers ?? []).length === 50, `Challenge dataset requires 50 volunteers; found ${(f.volunteers ?? []).length}`);
+  (f.volunteers ?? []).forEach((volunteer) => {
+    check(idxVenueExists(f, volunteer.homeVenueId), `${volunteer.id}: unknown home venue ${volunteer.homeVenueId}`);
+    check(volunteer.day >= 0 && volunteer.day < f.days.length, `${volunteer.id}: invalid shift day`);
+    check(volunteer.shiftStartMin < volunteer.shiftEndMin, `${volunteer.id}: invalid shift window`);
+  });
 
   const idx = getIndex(f);
 

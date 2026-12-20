@@ -186,6 +186,16 @@ export interface FestivalDay {
   weekday: string;
 }
 
+export interface Volunteer {
+  id: string;
+  name: string;
+  skills: string[];
+  shiftStartMin: number;
+  shiftEndMin: number;
+  day: number;
+  homeVenueId: VenueId;
+}
+
 export interface Festival {
   id: string;
   name: string;
@@ -200,6 +210,7 @@ export interface Festival {
   events: FestivalEvent[];
   artists: Artist[];
   staff: Staff[];
+  volunteers?: Volunteer[];
   resources: Resource[];
   site: SiteLayout;
 }
