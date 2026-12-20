@@ -47,7 +47,9 @@ export function LiveRecoveryPanel() {
           ) : (
             <div className="space-y-2">
               {affected.map((event) => {
-                const change = result.changes.find((item) => item.eventId === event.id);
+                // The same event can be moved first and cancelled later by budget recovery.
+                // Display its final decision, not the first historical action.
+                const change = [...result.changes].reverse().find((item) => item.eventId === event.id);
                 return <article key={event.id} className="border-2 border-chalk/25 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="label-mono text-volt">{event.id.toUpperCase()}</span>
