@@ -136,7 +136,8 @@ export default function CommandPage() {
               />
             </div>
             <dl className="mt-4 grid grid-cols-2 border-[3px] border-chalk sm:grid-cols-4">
-              <Mini k="Crew on roster" v={formatNumber(stats.staff)} />
+              <Mini k="Specialist crew" v={formatNumber(stats.staff)} />
+              <Mini k="Volunteers" v={formatNumber(stats.volunteers)} sub="SHIFT ROSTER" />
               <Mini k="Expected attendance" v={formatNumber(stats.expectedAttendance)} sub="ACROSS ALL SETS" />
               <Mini k="Site capacity" v={formatNumber(stats.totalCapacity)} sub="ALL VENUES" />
               <Mini k="Programme" v={`${stats.scheduledHours}H`} sub="SCHEDULED ON STAGE" />
