@@ -43,7 +43,6 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
           const moved = { ...event, venueId: target.id, status: "moved" as const };
           events = events.map((e) => e.id === event.id ? moved : e);
           changes.push({ sequence: changes.length + 1, disruptionId: disruption.id, eventId: event.id, action: "moved", fromVenueId: venue.id, toVenueId: target.id, reason: `Moved to ${target.name}; capacity, hours and staff checks passed.`, costDelta: event.relocationCost });
-          budget -= event.relocationCost;
         }
       }
       continue;
