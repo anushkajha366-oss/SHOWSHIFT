@@ -167,7 +167,16 @@ export function VenueNode({
 
       <pointLight color={meta.color} intensity={18 + glow * 30} distance={16} decay={2} position={[0, top * 0.8, 3]} />
 
-      {venue.status === "closed" && (\n        <Html position={[0, top + 2.6, 0]} center zIndexRange={[50, 20]} style={{ pointerEvents: "none" }}>\n          <div className="border-[3px] border-ink bg-signal px-3 py-1 text-ink shadow-[4px_4px_0_0_#17171D]">\n            <div className="font-display text-xl leading-none">VENUE CLOSED</div>\n            <div className="label-mono text-[0.55rem]">INCIDENT ACTIVE</div>\n          </div>\n        </Html>\n      )}\n\n      {/* event markers */}
+      {venue.status === "closed" && (
+        <Html position={[0, top + 2.6, 0]} center zIndexRange={[50, 20]} style={{ pointerEvents: "none" }}>
+          <div className="border-[3px] border-ink bg-signal px-3 py-1 text-ink shadow-[4px_4px_0_0_#17171D]">
+            <div className="font-display text-xl leading-none">VENUE CLOSED</div>
+            <div className="label-mono text-[0.55rem]">INCIDENT ACTIVE</div>
+          </div>
+        </Html>
+      )}
+
+      {/* event markers */}
       {events.map((e, i) => (
         <EventMarker
           key={e.id}
