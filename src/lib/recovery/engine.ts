@@ -87,7 +87,7 @@ export function buildRecoveryPlan(scenario: RecoveryScenario): RecoveryResult {
       }
       continue;
     }
-    const impacted = events.filter((e) => e.artistId === disruption.artistId && e.status !== "completed" && e.status !== "cancelled");
+    const impacted = events.filter((e) => (disruption.affectedEventIds ? disruption.affectedEventIds.includes(e.id) : e.artistId === disruption.artistId) && e.status !== "completed" && e.status !== "cancelled");
     for (const event of impacted) {
       events = events.map((e) => e.id === event.id ? { ...e, status: "cancelled" } : e);
       changes.push({ sequence: changes.length + 1, disruptionId: disruption.id, eventId: event.id, action: "cancelled", fromVenueId: event.venueId, reason: disruption.reason || "Artist unavailable.", costDelta: 0 });
