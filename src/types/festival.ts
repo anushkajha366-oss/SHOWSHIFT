@@ -27,7 +27,7 @@ export type VenueType =
   | "rooftop";
 
 /** Operational state of a venue. Later phases extend this (e.g. "closed", "degraded"). */
-export type VenueStatus = "operational";
+export type VenueStatus = "operational" | "closed";
 
 export interface OperatingHours {
   /** Minutes after 00:00 of the festival day. May exceed 1440 for after-midnight closes. */
@@ -156,6 +156,24 @@ export interface SitePath {
 export interface SiteLayout {
   hub: SiteHub;
   paths: SitePath[];
+}
+
+/* --------------------------------------------------------------- incidents */
+
+export type IncidentSeverity = "critical" | "high" | "moderate";
+export type IncidentReason = "severe-weather" | "structural-safety" | "power-failure" | "medical-emergency" | "security-incident" | "other";
+export type IncidentStatus = "active" | "resolved";
+
+export interface FestivalIncident {
+  id: string;
+  title: string;
+  reason: IncidentReason;
+  severity: IncidentSeverity;
+  affectedVenueIds: VenueId[];
+  notes: string;
+  reportedAt: string;
+  status: IncidentStatus;
+  resolvedAt?: string;
 }
 
 /* ---------------------------------------------------------------- festival */

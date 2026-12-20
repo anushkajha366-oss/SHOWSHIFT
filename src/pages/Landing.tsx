@@ -179,14 +179,7 @@ export default function LandingPage() {
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <Sign to="/command" tag="LIVE" title="Command Centre" desc={`${stats.venues} venues · ${stats.events} events · ${stats.artists} artists`} color="#FF513D" />
             <Sign to="/festival" tag="LIVE" title="Festival Site 3D" desc="Rotate · zoom · pan · select venues" color="#494BFF" onColor="#F4EFE6" />
-            <div className="flex items-center justify-between gap-4 border-[3px] border-dashed border-ink/60 p-4 opacity-80">
-              <div>
-                <span className="label-mono bg-ink px-1.5 py-0.5 text-chalk">LOCKED</span>
-                <div className="mt-2 font-display text-3xl leading-none">Incidents &amp; recovery</div>
-                <div className="label-mono mt-1 text-[0.62rem]">ARRIVES IN LATER PHASES</div>
-              </div>
-              <span className="font-display text-5xl">✕</span>
-            </div>
+            <Sign to="/command" tag="LIVE" title="Incident Desk" desc="Register venue closures · manage incidents" color="#FF78B8" />
           </div>
         </div>
       </section>

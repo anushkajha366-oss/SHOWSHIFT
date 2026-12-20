@@ -43,7 +43,7 @@ export function AppFrame({ children, className }: { children: ReactNode; classNa
         <div className="flex flex-col items-center gap-3 px-2 py-4">
           <StatusDot />
           <span className="label-mono text-[0.58rem] [writing-mode:vertical-rl] rotate-180 opacity-60">
-            PART 01 · FOUNDATION
+            PART 02 · INCIDENTS
           </span>
         </div>
       </aside>

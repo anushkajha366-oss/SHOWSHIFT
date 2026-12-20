@@ -245,6 +245,8 @@ export function getVenueLiveState(
   nowIso = f.referenceTime,
 ): { state: VenueLiveState; event: FestivalEvent | null } {
   const now = toEpochMin(nowIso);
+  const venue = getIndex(f).venues.get(venueId)!;
+  if (venue.status === "closed") return { state: "closed", event: null };
   for (const e of eventsForVenue(f, venueId)) {
     const s = toEpochMin(e.start);
     const en = toEpochMin(e.end);
@@ -252,7 +254,6 @@ export function getVenueLiveState(
     if (now >= s && now < en) return { state: "live", event: e };
     if (now >= en && now < en + e.teardownMinutes) return { state: "teardown", event: e };
   }
-  const venue = getIndex(f).venues.get(venueId)!;
   let futureWindow = false;
   for (const d of f.days) {
     const base = dateToEpochMin(d.date);

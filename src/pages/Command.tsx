@@ -6,6 +6,7 @@ import { ScheduleList } from "@/components/command/ScheduleList";
 import { VenueAvailabilityOverview } from "@/components/command/VenueAvailabilityOverview";
 import { ActivityOverview } from "@/components/command/ActivityOverview";
 import { ResourceOverview } from "@/components/command/ResourceOverview";
+import { IncidentDesk } from "@/components/command/IncidentDesk";
 import { SiteMap } from "@/components/festival/SiteMap";
 import { ArrowUpRight, VenueGlyph } from "@/components/ui/Icons";
 import { Marquee } from "@/components/ui/Marquee";
@@ -17,7 +18,7 @@ import { PALETTE, VENUE_TYPE_META } from "@/lib/theme";
 import { useFestival } from "@/state/FestivalContext";
 
 export default function CommandPage() {
-  const { festival } = useFestival();
+  const { festival, incidents } = useFestival();
   const stats = useMemo(() => getFestivalStats(festival), [festival]);
   const status = useMemo(() => getOperatingStatus(festival), [festival]);
   const integrity = useMemo(() => validateFestival(festival), [festival]);
@@ -37,7 +38,7 @@ export default function CommandPage() {
           <div className="relative grid lg:grid-cols-[1fr_minmax(20rem,26rem)]">
             <div className="p-4 sm:p-8 lg:p-10">
               <SectionTag index="01" className="text-chalk/70">
-                Command centre · pre-incident baseline
+                Command centre · incident response
               </SectionTag>
               <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-2">
                 <h1 className="font-display text-[clamp(5.5rem,17vw,15rem)] leading-[0.8] tracking-tight">
@@ -69,7 +70,7 @@ export default function CommandPage() {
                 <dl className="label-mono mt-5 space-y-2 text-[0.68rem]">
                   <Row k="Festival clock" v={`${weekdayOf(refDate)} ${formatDateShort(refDate)} · ${festival.referenceTime.slice(11, 16)}`} />
                   <Row k="Venues operational" v={`${status.venuesOperational} / ${status.venuesTotal}`} />
-                  <Row k="Active incidents" v="0" />
+                  <Row k="Active incidents" v={String(incidents.filter((incident) => incident.status === "active").length)} />
                   <Row k="Data integrity" v={integrity.ok ? `PASS · ${integrity.checks} checks` : `${integrity.issues.length} ISSUES`} />
                 </dl>
               </div>
@@ -197,16 +198,7 @@ export default function CommandPage() {
             <ResourceOverview festival={festival} />
           </section>
 
-          {/* later-phase placeholder (structure only) */}
-          <section className="border-[3px] border-dashed border-chalk/50 p-5">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <span className="font-display text-3xl tracking-wide text-chalk/80">INCIDENT DESK</span>
-              <span className="label-mono bg-chalk/15 px-2 py-1">LOCKED · ARRIVES IN A LATER PHASE</span>
-              <span className="label-mono text-chalk/55">
-                This baseline view is the reference state recovery will rebuild against.
-              </span>
-            </div>
-          </section>
+          <IncidentDesk />
         </div>
       </div>
     </AppFrame>

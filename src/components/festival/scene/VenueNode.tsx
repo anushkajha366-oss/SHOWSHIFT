@@ -157,8 +157,8 @@ export function VenueNode({
         }}
         onPointerOut={() => setHover(false)}
       >
-        <VenueModel type={venue.type} color={meta.color} glow={glow} />
-        <Crowd venueId={venue.id} type={venue.type} capacity={venue.capacity} />
+        <VenueModel type={venue.type} color={venue.status === "closed" ? PALETTE.signal : meta.color} glow={glow} />
+        {venue.status !== "closed" && <Crowd venueId={venue.id} type={venue.type} capacity={venue.capacity} />}
         {/* generous invisible hit-volume so small venues are easy to pick */}
         <mesh position={[0, top / 2, 1]} visible={false}>
           <cylinderGeometry args={[6, 6, top, 12]} />
@@ -167,6 +167,15 @@ export function VenueNode({
 
       <pointLight color={meta.color} intensity={18 + glow * 30} distance={16} decay={2} position={[0, top * 0.8, 3]} />
 
+      {venue.status === "closed" && (
+        <Html position={[0, top + 2.6, 0]} center zIndexRange={[50, 20]} style={{ pointerEvents: "none" }}>
+          <div className="border-[3px] border-ink bg-signal px-3 py-1 text-ink shadow-[4px_4px_0_0_#17171D]">
+            <div className="font-display text-xl leading-none">VENUE CLOSED</div>
+            <div className="label-mono text-[0.55rem]">INCIDENT ACTIVE</div>
+          </div>
+        </Html>
+      )}
+
       {/* event markers */}
       {events.map((e, i) => (
         <EventMarker
@@ -174,7 +183,7 @@ export function VenueNode({
           event={e}
           festival={festival}
           position={[(i - (events.length - 1) / 2) * 1.25, markerY, 0]}
-          dimmed={activeDay != null && e.day !== activeDay}
+          dimmed={venue.status === "closed" || (activeDay != null && e.day !== activeDay)}
           highlighted={selectedEventId === e.id}
           onSelect={() => interactive && onSelect(venue.id, e.id)}
         />
@@ -189,7 +198,7 @@ export function VenueNode({
           className="flex items-stretch border-[3px] border-ink text-left shadow-[5px_5px_0_0_rgba(23,23,29,0.9)] transition-transform hover:-translate-y-0.5"
           style={{
             pointerEvents: interactive ? "auto" : "none",
-            background: selected ? PALETTE.volt : PALETTE.chalk,
+            background: venue.status === "closed" ? PALETTE.signal : selected ? PALETTE.volt : PALETTE.chalk,
             color: PALETTE.ink,
             transform: selected ? "scale(1.08)" : undefined,
           }}
@@ -200,7 +209,7 @@ export function VenueNode({
           <span className="px-2 py-1">
             <span className="block whitespace-nowrap font-display text-lg leading-none tracking-wide">{venue.name}</span>
             <span className="label-mono block whitespace-nowrap text-[0.58rem] opacity-70">
-              CAP {formatNumber(venue.capacity)} · {events.length} SETS
+              {venue.status === "closed" ? "CLOSED · INCIDENT" : `CAP ${formatNumber(venue.capacity)} · ${events.length} SETS`}
             </span>
           </span>
         </button>
