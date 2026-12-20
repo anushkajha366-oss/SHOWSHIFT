@@ -15,6 +15,13 @@ export function RecoveryWorkbench() {
   const cancelled = event?.status === "cancelled";
   const venueName = moved ? (event.venueId === "room-220" ? "Replacement Room B · 220 seats" : event.venueId === "room-120" ? "Replacement Room A · 120 seats" : event.venueId) : "Original Workshop Hall";
   const replacementState = room220Closed ? "CLOSED · EXCLUDED FROM SEARCH" : "OPEN · ELIGIBLE IF OTHER CONSTRAINTS PASS";
+  const cancellationExplanation = room220Closed
+    ? "Replacement Room B was excluded because it is closed. Replacement Room A was rejected because 120 seats cannot accommodate 200 attendees."
+    : !staffAvailable
+      ? "Replacement Room B has enough capacity and is open, but the two-person specialist staffing requirement cannot be met. Replacement Room A is also too small."
+      : relocationCost + 40000 > 350000
+        ? "Replacement Room B meets capacity and staffing, but the illustrative relocation cost plus the event base cost exceeds the available budget."
+        : "No eligible replacement met the hard constraints. Review capacity, staffing, operating hours and budget.";
 
   return (
     <section className="border-[3px] border-chalk bg-ink">
