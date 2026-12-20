@@ -157,8 +157,8 @@ export function VenueNode({
         }}
         onPointerOut={() => setHover(false)}
       >
-        <VenueModel type={venue.type} color={meta.color} glow={glow} />
-        <Crowd venueId={venue.id} type={venue.type} capacity={venue.capacity} />
+        <VenueModel type={venue.type} color={venue.status === "closed" ? PALETTE.signal : meta.color} glow={glow} />
+        {venue.status !== "closed" && <Crowd venueId={venue.id} type={venue.type} capacity={venue.capacity} />}
         {/* generous invisible hit-volume so small venues are easy to pick */}
         <mesh position={[0, top / 2, 1]} visible={false}>
           <cylinderGeometry args={[6, 6, top, 12]} />
@@ -198,7 +198,7 @@ export function VenueNode({
           className="flex items-stretch border-[3px] border-ink text-left shadow-[5px_5px_0_0_rgba(23,23,29,0.9)] transition-transform hover:-translate-y-0.5"
           style={{
             pointerEvents: interactive ? "auto" : "none",
-            background: selected ? PALETTE.volt : PALETTE.chalk,
+            background: venue.status === "closed" ? PALETTE.signal : selected ? PALETTE.volt : PALETTE.chalk,
             color: PALETTE.ink,
             transform: selected ? "scale(1.08)" : undefined,
           }}
