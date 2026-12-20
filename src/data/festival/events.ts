@@ -86,6 +86,12 @@ interface EventSeed {
   profile: ProfileKey;
 }
 
+const VENUE_CAPACITY: Record<VenueId, number> = {
+  "ven-foundry": 20000, "ven-cobalt": 6500, "ven-warehouse": 3500, "ven-terrace": 4200,
+  "ven-bigtop": 2200, "ven-signal": 800, "ven-pulse": 1200, "ven-arcade": 900,
+  "ven-garden": 1500, "ven-lab": 600,
+};
+
 function build(seed: EventSeed): FestivalEvent {
   const start = `${DAY_DATES[seed.day]}T${seed.time}:00`;
   return {
@@ -101,7 +107,7 @@ function build(seed: EventSeed): FestivalEvent {
     durationMinutes: seed.duration,
     setupMinutes: seed.setup,
     teardownMinutes: seed.teardown,
-    expectedAttendance: seed.attendance,
+    expectedAttendance: Math.min(seed.attendance, Math.floor((VENUE_CAPACITY[seed.venueId] ?? seed.attendance) * 0.9)),
     equipment: PROFILES[seed.profile].map((r) => ({ ...r })),
     staffIds: crewForVenue(seed.venueId),
   };
@@ -113,6 +119,10 @@ const W = "ven-warehouse";
 const T = "ven-terrace";
 const B = "ven-bigtop";
 const S = "ven-signal";
+const P = "ven-pulse";
+const A = "ven-arcade";
+const G = "ven-garden";
+const L = "ven-lab";
 
 const SEEDS: EventSeed[] = [
   // ───────── DAY 1 · FRI 12 JUN
@@ -144,6 +154,14 @@ const SEEDS: EventSeed[] = [
   { n: 22, title: "Dockside Gospel", kind: "live-set", venueId: B, artistId: "art-20", day: 2, time: "18:00", duration: 90, setup: 30, teardown: 20, attendance: 2100, profile: "bigTopChoir" },
   { n: 23, title: "Golden Hour Decks", kind: "dj-set", venueId: S, artistId: "art-14", day: 2, time: "19:00", duration: 75, setup: 30, teardown: 20, attendance: 700, profile: "towerDj" },
   { n: 24, title: "Final Transmission", kind: "dj-set", venueId: S, artistId: "art-16", day: 2, time: "22:30", duration: 120, setup: 30, teardown: 20, attendance: 800, profile: "towerDj" },
+
+  // ───────── ADDITIONAL VENUES · CHALLENGE DATASET EXPANSION
+  { n: 25, title: "Future Forms Workshop", kind: "showcase", venueId: P, artistId: "art-11", day: 0, time: "10:00", duration: 90, setup: 20, teardown: 15, attendance: 900, profile: "bigTopLive" },
+  { n: 26, title: "Arcade Afterimage", kind: "dj-set", venueId: A, artistId: "art-12", day: 0, time: "19:00", duration: 90, setup: 20, teardown: 15, attendance: 850, profile: "warehouseDj" },
+  { n: 27, title: "Garden Frequencies", kind: "live-set", venueId: G, artistId: "art-02", day: 1, time: "12:00", duration: 75, setup: 20, teardown: 15, attendance: 1400, profile: "terraceAcoustic" },
+  { n: 28, title: "Signal Lab: Sound Futures", kind: "showcase", venueId: L, artistId: "art-18", day: 1, time: "11:00", duration: 60, setup: 15, teardown: 15, attendance: 500, profile: "domeLive" },
+  { n: 29, title: "Pulse of the Docks", kind: "live-set", venueId: P, artistId: "art-19", day: 2, time: "15:00", duration: 75, setup: 20, teardown: 15, attendance: 1100, profile: "bigTopLive" },
+  { n: 30, title: "Closing Signal Sessions", kind: "dj-set", venueId: A, artistId: "art-16", day: 2, time: "20:00", duration: 90, setup: 20, teardown: 15, attendance: 850, profile: "warehouseDj" },
 ];
 
 export const EVENTS: FestivalEvent[] = SEEDS.map(build);
