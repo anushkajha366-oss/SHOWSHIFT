@@ -9,12 +9,28 @@ const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2,
 
 function peakResourceUse(events: RecoveryEvent[], scenario: RecoveryScenario) {
   return (scenario.resources ?? []).map((resource) => {
+    const boundaries: Array<{ minute: number; delta: number }> = [];
+    for (const event of events) {
+      if (event.status === "cancelled") continue;
+      const quantity = (event.resourceNeeds ?? []).filter((need) => need.resourceId === resource.id)
+        .reduce((sum, need) => sum + need.quantity, 0);
+      if (quantity <= 0) continue;
+      const start = event.startMin - event.setupMin;
+      const end = event.startMin + event.durationMin + event.teardownMin;
+      boundaries.push({ minute: start, delta: quantity }, { minute: end, delta: -quantity });
+    }
+    boundaries.sort((a, b) => a.minute - b.minute);
+    let current = 0;
     let peak = 0;
-    for (let day = 0; day < 3; day += 1) for (let minute = 0; minute < 1440; minute += 15) {
-      const used = events.filter((event) => event.status !== "cancelled" && event.day === day &&
-        event.startMin - event.setupMin < minute + 15 && minute < event.startMin + event.durationMin + event.teardownMin)
-        .reduce((sum, event) => sum + (event.resourceNeeds ?? []).filter((need) => need.resourceId === resource.id).reduce((n, need) => n + need.quantity, 0), 0);
-      peak = Math.max(peak, used);
+    for (let index = 0; index < boundaries.length;) {
+      const minute = boundaries[index].minute;
+      let netDelta = 0;
+      while (index < boundaries.length && boundaries[index].minute === minute) {
+        netDelta += boundaries[index].delta;
+        index += 1;
+      }
+      current += netDelta;
+      peak = Math.max(peak, current);
     }
     return { ...resource, peak, headroom: resource.quantity - peak };
   });
@@ -105,14 +121,14 @@ export function OfficialScenarioWorkbench() {
       
       <div className="mt-4 border-2 border-volt/40 p-3">
         <div className="label-mono text-volt">RECOVERY EFFECTIVENESS · CUMULATIVE STAGE COMPARISON</div>
-        <p className="mt-1 text-xs text-chalk/55">Each row is the cumulative plan after that update. Active events = preserved + moved. These are operational outputs, not additional organiser scoring criteria.</p>
-        <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-xs">
-          <thead className="label-mono text-chalk/45"><tr><th className="p-2">STAGE</th><th className="p-2">ACTIVE</th><th className="p-2">MOVED</th><th className="p-2">CANCELLED</th><th className="p-2">SPEND</th><th className="p-2">REMAINING</th><th className="p-2">Δ ACTIVE</th></tr></thead>
+        <p className="mt-1 text-xs text-chalk/55">Each row is the cumulative plan after that update. Active = not cancelled; a relocation keeps an event active. Δ ACTIVE compares with the preceding stage, so a negative value means newly cancelled events. Moved is the current final status, not the total number of move operations. These are operational outputs, not additional organiser scoring criteria.</p>
+        <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs">
+          <thead className="label-mono text-chalk/45"><tr><th className="p-2">STAGE</th><th className="p-2">ACTIVE</th><th className="p-2">MOVED</th><th className="p-2">CANCELLED</th><th className="p-2">SPEND</th><th className="p-2">REMAINING</th><th className="p-2">Δ ACTIVE</th><th className="p-2">NEWLY CANCELLED</th></tr></thead>
           <tbody>{stages.map(({ disruption, result: stage }, index) => {
             const activeCount = stage.events.filter((event) => event.status !== "cancelled").length;
             const previousActive = index === 0 ? baseline.events.filter((event) => event.status !== "cancelled").length : stages[index - 1].result.events.filter((event) => event.status !== "cancelled").length;
             return <tr key={disruption.id} className={index === selectedStage ? "bg-volt/10 text-volt" : "border-t border-chalk/10"}>
-              <td className="p-2">UPDATE 0{index + 1}</td><td className="p-2">{activeCount}/30</td><td className="p-2">{stage.events.filter((event) => event.status === "moved").length}</td><td className="p-2">{stage.cancelledEventIds.length}</td><td className="p-2">{money(stage.spend)}</td><td className="p-2">{money(stage.remaining)}</td><td className="p-2">{activeCount - previousActive > 0 ? "+" : ""}{activeCount - previousActive}</td>
+              <td className="p-2">UPDATE 0{index + 1}</td><td className="p-2">{activeCount}/30</td><td className="p-2">{stage.events.filter((event) => event.status === "moved").length}</td><td className="p-2">{stage.cancelledEventIds.length}</td><td className="p-2">{money(stage.spend)}</td><td className="p-2">{money(stage.remaining)}</td><td className="p-2">{activeCount - previousActive > 0 ? "+" : ""}{activeCount - previousActive}</td><td className="p-2">{Math.max(0, previousActive - activeCount)}</td>
             </tr>;
           })}</tbody>
         </table></div>
@@ -144,7 +160,7 @@ export function OfficialScenarioWorkbench() {
           <p className="mt-1 text-xs text-chalk/65">{change.reason}</p>
           {change.action === "moved" && <p className="mt-1 label-mono text-volt">PROVISIONAL RELOCATION ESTIMATE · {money(change.costDelta)}</p>}
           {change.action === "cost-released" && <p className="mt-1 label-mono text-signal">UNCOMMITTED ESTIMATE RELEASED · {money(Math.abs(change.costDelta))}</p>}
-          {change.eventId && (() => { const event = result.events.find((item) => item.id === change.eventId); return event ? <p className="mt-1 text-[0.68rem] text-chalk/45">DECISION CONTEXT · Priority {event.priority}/3 · {event.status === "cancelled" ? "Cancelled event cost excluded from active spend." : `Active event estimate: ${money(event.baseCost + (event.relocationSpend ?? 0))}.`} {change.action === "cancelled" ? "Priority is used for last-resort budget cuts; the reason above identifies the recorded constraint or budget trigger." : ""}</p> : null; })()}
+          {change.eventId && (() => { const event = result.events.find((item) => item.id === change.eventId); const budgetCut = change.disruptionId === "budget-recovery"; return event ? <p className="mt-1 text-[0.68rem] text-chalk/45">DECISION CONTEXT · {budgetCut ? `Budget recovery priority ${event.priority}/3 (higher number = higher protection); lower-priority eligible events are considered first after the sponsor reduction.` : `Priority ${event.priority}/3 is event metadata, not the cause of this decision.`} {change.action === "cancelled" ? budgetCut ? "This cancellation was triggered by the revised budget; completed events were protected." : "This cancellation was triggered by the disruption or feasibility reason stated above, not by the priority score." : `Active event estimate: ${money(event.baseCost + (event.relocationSpend ?? 0))}. The move was selected by feasibility and relocation-budget checks.`}</p> : null; })()}
         </div>)}
       </div>
       {result.issues.length > 0 && <div className="mt-4 border-2 border-signal/50 p-3"><div className="label-mono text-signal">HARD-CONSTRAINT REVIEW · NOT COUNTED AS FEASIBLE</div><ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-chalk/65">{result.issues.slice(0, 12).map((issue) => <li key={issue}>{issue}</li>)}</ul></div>}
